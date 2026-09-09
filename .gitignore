@@ -1,0 +1,17 @@
+.DS_Store
+xcuserdata/
+DerivedData/
+DerivedData*/
+*.xcuserstate
+*.xccheckout
+*.moved-aside
+.swiftpm/
+.build/
+*.ipa
+*.dSYM.zip
+*.dSYM
+.idea/
+.vscode/
+*.resolved
+!RepoLens.xcodeproj/project.xcworkspace/contents.xcworkspacedata
+RepoLens.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved

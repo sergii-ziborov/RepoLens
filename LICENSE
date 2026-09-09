@@ -1,0 +1,62 @@
+REPOLENS PROPRIETARY LICENSE
+Version 1.0 — 9 September 2026
+
+Copyright © 2026 Serhii Ziborov. All rights reserved.
+
+IMPORTANT: THIS IS A SOURCE-AVAILABLE LICENSE, NOT AN OPEN-SOURCE LICENSE.
+NO RIGHTS ARE GRANTED UNDER THE MIT LICENSE, THE APACHE LICENSE, OR ANY
+OTHER OPEN-SOURCE LICENSE.
+
+1. Limited evaluation permission
+
+Subject to every term below, the copyright holder grants you a personal,
+revocable, non-exclusive, non-transferable permission to view the source
+code, download one copy, and build or run it in a non-production environment
+solely for internal evaluation, security review, or educational study.
+
+2. Restrictions
+
+Unless the copyright holder gives you prior written permission, you may not:
+
+  a. use the software, in whole or in part, in production or for any
+     commercial purpose other than a legitimately acquired App Store license;
+  b. copy or modify the software except as strictly necessary for the limited
+     evaluation described in Section 1;
+  c. distribute, publish, sublicense, sell, lease, or otherwise provide the
+     software or a derivative work to any third party;
+  d. operate the software for others, including as a hosted service, software
+     as a service, marketplace, or managed service;
+  e. use the software or its design to create, train, support, or improve a
+     competing product or service;
+  f. remove or alter copyright, license, attribution, or proprietary notices;
+  g. use the RepoLens name, logos, wordmarks, trade dress, domains, or other
+     brand identifiers.
+
+3. App Store license
+
+A legitimately acquired application license from the Apple App Store grants
+only the rights stated in Apple's Licensed Application End User License
+Agreement and the applicable purchase terms. It does not grant rights to the
+source code, trademarks, or branding.
+
+4. No implied rights
+
+All rights not expressly granted are reserved. Possession of a copy, access
+to a public repository, or the ability to fork the repository does not grant
+additional copyright, patent, trademark, or commercial rights.
+
+5. Third-party software
+
+Third-party components remain governed by their own licenses. Their notices
+are listed in NOTICE and are not relicensed by this document.
+
+6. Disclaimer
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. TO THE MAXIMUM EXTENT
+PERMITTED BY LAW, THE COPYRIGHT HOLDER SHALL NOT BE LIABLE FOR ANY CLAIM,
+DAMAGES, OR OTHER LIABILITY ARISING FROM THE SOFTWARE OR ITS USE.
+
+For commercial licensing inquiries, contact the copyright holder through the
+official repository owner profile.

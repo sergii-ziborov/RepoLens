@@ -1,0 +1,14 @@
+RepoLens includes third-party software. Those components remain under their
+own licenses. This file is not a grant of rights in RepoLens itself.
+
+ZIPFoundation
+  https://github.com/weichsel/ZIPFoundation
+  MIT License
+  Copyright (c) 2017-2024 Thomas Zoechling
+
+Weavatrix graph interchange
+  RepoLens can import the public `{ nodes, links }` and `{ nodes, edges }`
+  JSON shapes used by Weavatrix. Weavatrix, weavatrix-graph, and
+  weavatrix-rust are separate MIT-licensed products and are not bundled
+  in this application.
+  https://weavatrix.com
