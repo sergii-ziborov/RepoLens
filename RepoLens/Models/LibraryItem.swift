@@ -5,6 +5,7 @@ enum LibraryOrigin: String, Codable, Hashable, Sendable {
     case zip
     case graphFile
     case sample
+    case catalog
 }
 
 struct LibraryItem: Identifiable, Hashable, Codable, Sendable {
@@ -37,6 +38,7 @@ struct LibraryItem: Identifiable, Hashable, Codable, Sendable {
         case .zip: return "Imported archive"
         case .graphFile: return "Weavatrix graph"
         case .sample: return "Built-in sample"
+        case .catalog: return "Weavatrix family"
         }
     }
 }
@@ -69,6 +71,20 @@ enum GraphLayer: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .overview: "Files"
         case .symbols: "Symbols"
+        }
+    }
+}
+
+enum VisualizationMode: String, CaseIterable, Identifiable, Sendable {
+    case graph
+    case towers
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .graph: "Graph"
+        case .towers: "Towers"
         }
     }
 }

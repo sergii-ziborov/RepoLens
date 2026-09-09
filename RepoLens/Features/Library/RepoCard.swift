@@ -44,6 +44,7 @@ struct RepoCard: View {
         case .zip: "Zip"
         case .graphFile: "Graph"
         case .sample: "Sample"
+        case .catalog: "Family"
         }
     }
 
@@ -53,6 +54,7 @@ struct RepoCard: View {
         case .zip: LensTheme.gold
         case .graphFile: LensTheme.violet
         case .sample: LensTheme.magenta
+        case .catalog: LensTheme.mint
         }
     }
 

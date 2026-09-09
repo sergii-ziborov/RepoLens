@@ -72,6 +72,11 @@ struct LibraryView: View {
                     }
                 }
             }
+            ToolbarItem(placement: .secondaryAction) {
+                Button("Clone Weavatrix family") {
+                    Task { await model.cloneWeavatrixCoreIfNeeded() }
+                }
+            }
         }
         .overlay {
             if model.isWorking {

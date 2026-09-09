@@ -28,6 +28,33 @@ struct GraphWorkspaceView: View {
                         searchHits
                     }
                     Spacer()
+                    if let node = selectedNode {
+                        Button {
+                            model.selectedNodeID = node.id
+                        } label: {
+                            HStack(spacing: 10) {
+                                Circle()
+                                    .fill(LensTheme.kindColor(node.kind))
+                                    .frame(width: 10, height: 10)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(node.label)
+                                        .font(.subheadline.weight(.semibold))
+                                    Text(node.displayPath)
+                                        .font(.caption2)
+                                        .foregroundStyle(LensTheme.muted)
+                                        .lineLimit(1)
+                                }
+                                Spacer()
+                                Text("Inspect")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(LensTheme.cyan)
+                            }
+                            .padding(12)
+                            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+                        .padding(.bottom, 8)
+                    }
                     if let status = model.status {
                         Text(status)
                             .font(.caption)
@@ -76,7 +103,7 @@ struct GraphWorkspaceView: View {
             }
         }
         .sheet(isPresented: Binding(
-            get: { sizeClass != .regular && model.showInspector && model.selectedNodeID != nil },
+            get: { sizeClass != .regular && model.selectedNodeID != nil },
             set: { if !$0 { model.selectedNodeID = nil } }
         )) {
             NavigationStack {
@@ -95,6 +122,12 @@ struct GraphWorkspaceView: View {
         }
         .onChange(of: model.colorMode) { _, _ in model.relayout() }
         .onChange(of: model.layer) { _, _ in model.relayout() }
+        .onChange(of: model.visualization) { _, _ in model.relayout() }
+    }
+
+    private var selectedNode: GraphNode? {
+        guard let id = model.selectedNodeID else { return nil }
+        return model.graph?.node(id)
     }
 
     private var searchHits: some View {

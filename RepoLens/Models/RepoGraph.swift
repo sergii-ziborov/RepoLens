@@ -145,6 +145,7 @@ struct GraphNode: Identifiable, Hashable, Codable, Sendable {
     var community: Int
     var inDegree: Int
     var outDegree: Int
+    var lineCount: Int
     var attributes: [String: String]
 
     var degree: Int { inDegree + outDegree }
@@ -163,6 +164,7 @@ struct GraphNode: Identifiable, Hashable, Codable, Sendable {
         community: Int = 0,
         inDegree: Int = 0,
         outDegree: Int = 0,
+        lineCount: Int = 1,
         attributes: [String: String] = [:]
     ) {
         self.id = id
@@ -174,6 +176,7 @@ struct GraphNode: Identifiable, Hashable, Codable, Sendable {
         self.community = community
         self.inDegree = inDegree
         self.outDegree = outDegree
+        self.lineCount = max(1, lineCount)
         self.attributes = attributes
     }
 }

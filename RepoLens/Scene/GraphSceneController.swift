@@ -1,16 +1,23 @@
 import Foundation
 import SceneKit
 import UIKit
+import simd
 
 @MainActor
 final class GraphSceneController: NSObject, ObservableObject {
+    enum SceneKind {
+        case graph
+        case towers
+    }
+
     let scene = SCNScene()
     let cameraNode = SCNNode()
     private let root = SCNNode()
     private let lights = SCNNode()
     private var nodeLookup: [String: SCNNode] = [:]
-    private var autoRotate: SCNAction?
-    private var currentSnapshot: LayoutSnapshot?
+    private var currentGraph: LayoutSnapshot?
+    private var currentTowers: TowerSnapshot?
+    private var kind: SceneKind = .graph
     @Published var selectedID: String?
     var onSelect: ((String?) -> Void)?
 
@@ -19,187 +26,292 @@ final class GraphSceneController: NSObject, ObservableObject {
         scene.background.contents = UIColor(LensTheme.void)
         scene.rootNode.addChildNode(root)
         scene.rootNode.addChildNode(lights)
-        scene.fogStartDistance = 60
-        scene.fogEndDistance = 140
+        scene.fogStartDistance = 80
+        scene.fogEndDistance = 220
         scene.fogColor = UIColor(LensTheme.void)
-        scene.fogDensityExponent = 1.4
 
         cameraNode.name = "camera"
         cameraNode.camera = SCNCamera()
-        cameraNode.camera?.zFar = 400
+        cameraNode.camera?.zFar = 800
         cameraNode.camera?.zNear = 0.2
         cameraNode.camera?.wantsHDR = true
         cameraNode.camera?.bloomIntensity = 0.85
         cameraNode.camera?.bloomThreshold = 0.35
         cameraNode.camera?.bloomBlurRadius = 8
-        cameraNode.camera?.motionBlurIntensity = 0.15
-        cameraNode.position = SCNVector3(0, 8, 62)
+        cameraNode.position = SCNVector3(0, 18, 72)
         cameraNode.look(at: SCNVector3Zero)
         scene.rootNode.addChildNode(cameraNode)
 
-        addLight(color: UIColor(LensTheme.cyan), position: SCNVector3(24, 18, 20), intensity: 450)
-        addLight(color: UIColor(LensTheme.magenta), position: SCNVector3(-22, 10, -16), intensity: 380)
-        addLight(color: UIColor(LensTheme.gold), position: SCNVector3(0, -20, 12), intensity: 220)
+        addLight(color: UIColor(LensTheme.cyan), position: SCNVector3(40, 50, 30), intensity: 600)
+        addLight(color: UIColor(LensTheme.magenta), position: SCNVector3(-30, 28, -24), intensity: 420)
+        addLight(color: UIColor(LensTheme.gold), position: SCNVector3(0, 12, 40), intensity: 260)
         let ambient = SCNNode()
         ambient.light = SCNLight()
         ambient.light?.type = .ambient
-        ambient.light?.color = UIColor(white: 0.22, alpha: 1)
+        ambient.light?.color = UIColor(white: 0.28, alpha: 1)
         lights.addChildNode(ambient)
+    }
 
+    func applyGraph(_ snapshot: LayoutSnapshot, selectedID: String?) {
+        kind = .graph
+        currentGraph = snapshot
+        currentTowers = nil
+        rebuild()
+        addGraphNodes(snapshot.nodes)
+        addGraphEdges(snapshot.edges, positions: Dictionary(uniqueKeysWithValues: snapshot.nodes.map { ($0.id, $0.position) }))
+        self.selectedID = selectedID
+        applyHighlight(selectedID)
+        frameGraph(snapshot.nodes)
         startIdleRotation()
     }
 
-    func apply(_ snapshot: LayoutSnapshot, selectedID: String?) {
-        currentSnapshot = snapshot
-        root.childNodes.forEach { $0.removeFromParentNode() }
-        nodeLookup.removeAll()
-
-        let positions = Dictionary(uniqueKeysWithValues: snapshot.nodes.map { ($0.id, $0.position) })
-        addEdges(snapshot.edges, positions: positions, selectedID: selectedID)
-        addNodes(snapshot.nodes, selectedID: selectedID)
+    func applyTowers(_ snapshot: TowerSnapshot, selectedID: String?) {
+        kind = .towers
+        currentTowers = snapshot
+        currentGraph = nil
+        stopIdleRotation()
+        rebuild()
+        addPlates(snapshot.plates)
+        addTowers(snapshot.towers)
         self.selectedID = selectedID
-        frameCamera(to: snapshot.nodes)
-    }
-
-    func select(_ id: String?) {
-        selectedID = id
-        guard let snapshot = currentSnapshot else { return }
-        apply(snapshot, selectedID: id)
-        onSelect?(id)
+        applyHighlight(selectedID)
+        frameTowers(snapshot)
     }
 
     func handleTap(at point: CGPoint, in view: SCNView) {
+        stopIdleRotation()
+        if let id = pick(at: point, in: view) {
+            selectWithoutRebuild(id)
+        }
+    }
+
+    func handleDoubleTap(at point: CGPoint, in view: SCNView) {
+        stopIdleRotation()
+        guard let id = pick(at: point, in: view) else { return }
+        selectWithoutRebuild(id)
+        elevate(id)
+    }
+
+    func selectWithoutRebuild(_ id: String?) {
+        selectedID = id
+        applyHighlight(id)
+        onSelect?(id)
+    }
+
+    private func pick(at point: CGPoint, in view: SCNView) -> String? {
+        var best: (id: String, distance: CGFloat)?
+        for (id, node) in nodeLookup {
+            let projected = view.projectPoint(node.worldPosition)
+            if projected.z <= 0 || projected.z >= 1 { continue }
+            let distance = hypot(CGFloat(projected.x) - point.x, CGFloat(projected.y) - point.y)
+            if distance < 52, best == nil || distance < best!.distance {
+                best = (id, distance)
+            }
+        }
+        if let best { return best.id }
         let hits = view.hitTest(point, options: [
             .searchMode: SCNHitTestSearchMode.closest.rawValue,
-            .boundingBoxOnly: false
+            .boundingBoxOnly: true
         ])
-        let id = hits.first(where: { $0.node.name != nil && nodeLookup[$0.node.name ?? ""] != nil })?.node.name
-            ?? hits.first?.node.parent?.name
-        select(id)
-        stopIdleRotation()
+        for hit in hits {
+            var node: SCNNode? = hit.node
+            while let current = node {
+                if let name = current.name, nodeLookup[name] != nil {
+                    return name
+                }
+                node = current.parent
+            }
+        }
+        return nil
     }
 
-    func stopIdleRotation() {
-        root.removeAction(forKey: "idle-rotate")
-    }
-
-    func startIdleRotation() {
-        root.removeAction(forKey: "idle-rotate")
-        let action = SCNAction.repeatForever(SCNAction.rotateBy(x: 0, y: CGFloat.pi / 7, z: 0, duration: 14))
-        root.runAction(action, forKey: "idle-rotate")
-    }
-
-    private func addNodes(_ nodes: [LayoutNode], selectedID: String?) {
-        let sphere = SCNSphere(radius: 1)
-        sphere.segmentCount = 16
-        let haloSphere = SCNSphere(radius: 1)
-        haloSphere.segmentCount = 12
-
+    private func applyHighlight(_ id: String?) {
         let neighborhood: Set<String> = {
-            guard let selectedID, let snapshot = currentSnapshot else { return [] }
-            var set: Set<String> = [selectedID]
-            for edge in snapshot.edges where edge.source == selectedID || edge.target == selectedID {
-                set.insert(edge.source)
-                set.insert(edge.target)
+            guard let id else { return [] }
+            var set: Set<String> = [id]
+            if let graph = currentGraph {
+                for edge in graph.edges where edge.source == id || edge.target == id {
+                    set.insert(edge.source)
+                    set.insert(edge.target)
+                }
+            }
+            if let towers = currentTowers, let tower = towers.towers.first(where: { $0.id == id }) {
+                for other in towers.towers where other.module == tower.module {
+                    set.insert(other.id)
+                }
             }
             return set
         }()
+        for (nid, node) in nodeLookup {
+            let focused = id == nil || neighborhood.contains(nid)
+            node.opacity = focused ? 1 : 0.16
+        }
+    }
 
+    private func elevate(_ id: String) {
+        guard let node = nodeLookup[id] else { return }
+        let position = node.worldPosition
+        let height: Float
+        if let tower = currentTowers?.towers.first(where: { $0.id == id }) {
+            height = tower.segments.reduce(Float(0)) { $0 + $1.height + TowerLayout.segmentGap }
+        } else {
+            height = 12
+        }
+        cameraNode.position = SCNVector3(position.x + 22, max(height * 0.55, 10), position.z + 28)
+        cameraNode.look(at: SCNVector3(position.x, height * 0.45, position.z))
+    }
+
+    private func rebuild() {
+        root.childNodes.forEach { $0.removeFromParentNode() }
+        nodeLookup.removeAll()
+    }
+
+    private func addGraphNodes(_ nodes: [LayoutNode]) {
+        let sphere = SCNSphere(radius: 1)
+        sphere.segmentCount = 16
         for node in nodes {
-            let color = UIColor(red: CGFloat(node.colorModeValue.x), green: CGFloat(node.colorModeValue.y), blue: CGFloat(node.colorModeValue.z), alpha: 1)
+            let color = uiColor(node.colorModeValue)
             let material = SCNMaterial()
             material.diffuse.contents = color
             material.emission.contents = color
             material.lightingModel = .constant
             let geometry = sphere.copy() as! SCNGeometry
             geometry.materials = [material]
-
             let body = SCNNode(geometry: geometry)
-            body.scale = SCNVector3(node.radius, node.radius, node.radius)
+            let visual = max(0.55, node.radius)
+            body.scale = SCNVector3(visual, visual, visual)
             body.position = SCNVector3(node.position.x, node.position.y, node.position.z)
             body.name = node.id
-
-            let haloMaterial = SCNMaterial()
-            haloMaterial.diffuse.contents = color.withAlphaComponent(0.18)
-            haloMaterial.emission.contents = color.withAlphaComponent(0.35)
-            haloMaterial.transparent.contents = UIColor.white.withAlphaComponent(0.18)
-            haloMaterial.lightingModel = .constant
-            haloMaterial.writesToDepthBuffer = false
-            let haloGeom = haloSphere.copy() as! SCNGeometry
-            haloGeom.materials = [haloMaterial]
-            let halo = SCNNode(geometry: haloGeom)
-            halo.scale = SCNVector3(2.4, 2.4, 2.4)
-            halo.name = node.id
-            body.addChildNode(halo)
-
-            if let selectedID {
-                let focused = neighborhood.contains(node.id)
-                body.opacity = focused ? 1 : 0.12
-                if node.id == selectedID {
-                    body.runAction(SCNAction.repeatForever(
-                        SCNAction.sequence([
-                            SCNAction.scale(to: CGFloat(node.radius * 1.25), duration: 0.9),
-                            SCNAction.scale(to: CGFloat(node.radius), duration: 0.9)
-                        ])
-                    ))
-                }
-            } else if node.degree >= max(nodes.map(\.degree).max() ?? 1, 1) / 3 {
-                halo.runAction(SCNAction.repeatForever(
-                    SCNAction.sequence([
-                        SCNAction.fadeOpacity(to: 0.35, duration: 1.4),
-                        SCNAction.fadeOpacity(to: 0.12, duration: 1.4)
-                    ])
-                ))
-            }
-
+            let hit = SCNSphere(radius: 2.4)
+            let hitMaterial = SCNMaterial()
+            hitMaterial.diffuse.contents = UIColor.clear
+            hitMaterial.transparency = 0.0
+            hit.materials = [hitMaterial]
+            let hitNode = SCNNode(geometry: hit)
+            hitNode.name = node.id
+            body.addChildNode(hitNode)
             root.addChildNode(body)
             nodeLookup[node.id] = body
         }
     }
 
-    private func addEdges(_ edges: [LayoutEdge], positions: [String: SIMD3<Float>], selectedID: String?) {
+    private func addGraphEdges(_ edges: [LayoutEdge], positions: [String: SIMD3<Float>]) {
         var vertices: [SCNVector3] = []
-        var colors: [SIMD4<Float>] = []
         for edge in edges {
             guard let a = positions[edge.source], let b = positions[edge.target] else { continue }
             vertices.append(SCNVector3(a.x, a.y, a.z))
             vertices.append(SCNVector3(b.x, b.y, b.z))
-            let focused = selectedID == nil || edge.source == selectedID || edge.target == selectedID
-            let alpha: Float = focused ? 0.55 : 0.08
-            let tint: SIMD4<Float> = edge.relation == .imports
-                ? SIMD4(0.30, 0.91, 1.0, alpha)
-                : SIMD4(1.0, 0.30, 0.65, alpha * 0.85)
-            colors.append(tint)
-            colors.append(tint)
         }
         guard !vertices.isEmpty else { return }
-        let sources = [
-            SCNGeometrySource(vertices: vertices),
-            SCNGeometrySource(data: colors.withUnsafeBufferPointer { Data(buffer: $0) },
-                              semantic: .color,
-                              vectorCount: colors.count,
-                              usesFloatComponents: true,
-                              componentsPerVector: 4,
-                              bytesPerComponent: MemoryLayout<Float>.size,
-                              dataOffset: 0,
-                              dataStride: MemoryLayout<SIMD4<Float>>.stride)
-        ]
+        let source = SCNGeometrySource(vertices: vertices)
         let indices = (0..<UInt32(vertices.count)).map { $0 }
         let element = SCNGeometryElement(indices: indices, primitiveType: .line)
-        let geometry = SCNGeometry(sources: sources, elements: [element])
+        let geometry = SCNGeometry(sources: [source], elements: [element])
         let material = SCNMaterial()
+        material.diffuse.contents = UIColor(LensTheme.cyan).withAlphaComponent(0.45)
+        material.emission.contents = UIColor(LensTheme.cyan).withAlphaComponent(0.35)
         material.lightingModel = .constant
-        material.writesToDepthBuffer = false
         geometry.materials = [material]
         root.addChildNode(SCNNode(geometry: geometry))
     }
 
-    private func frameCamera(to nodes: [LayoutNode]) {
+    private func addPlates(_ plates: [TowerPlate]) {
+        for plate in plates {
+            let plane = SCNPlane(width: CGFloat(plate.half * 2), height: CGFloat(plate.half * 2))
+            let material = SCNMaterial()
+            material.diffuse.contents = UIColor(LensTheme.elevated)
+            material.emission.contents = UIColor(LensTheme.cyan).withAlphaComponent(0.08)
+            material.isDoubleSided = true
+            plane.materials = [material]
+            let node = SCNNode(geometry: plane)
+            node.eulerAngles = SCNVector3(-Float.pi / 2, 0, 0)
+            node.position = SCNVector3(plate.cx, 0.02, plate.cz)
+            root.addChildNode(node)
+
+            let text = SCNText(string: plate.name, extrusionDepth: 0.2)
+            text.font = UIFont.systemFont(ofSize: 2.2, weight: .semibold)
+            text.flatness = 0.2
+            text.firstMaterial?.diffuse.contents = UIColor(LensTheme.cyan)
+            text.firstMaterial?.emission.contents = UIColor(LensTheme.cyan)
+            let label = SCNNode(geometry: text)
+            let (min, max) = text.boundingBox
+            label.scale = SCNVector3(0.35, 0.35, 0.35)
+            label.position = SCNVector3(plate.cx - Float(max.x - min.x) * 0.17, 0.4, plate.cz - plate.half + 1.2)
+            root.addChildNode(label)
+        }
+    }
+
+    private func addTowers(_ towers: [Tower]) {
+        for tower in towers {
+            let group = SCNNode()
+            group.name = tower.id
+            group.position = SCNVector3(tower.x, 0, tower.z)
+            var y: Float = 0
+            for segment in tower.segments {
+                let box = SCNBox(
+                    width: CGFloat(tower.width),
+                    height: CGFloat(segment.height),
+                    length: CGFloat(tower.width),
+                    chamferRadius: 0.08
+                )
+                let color = uiColor(segment.color)
+                let material = SCNMaterial()
+                material.diffuse.contents = color
+                material.emission.contents = color.withAlphaComponent(0.55)
+                material.metalness.contents = 0.25
+                material.roughness.contents = 0.4
+                box.materials = [material]
+                let node = SCNNode(geometry: box)
+                node.position = SCNVector3(0, y + segment.height / 2, 0)
+                node.name = segment.id
+                group.addChildNode(node)
+                y += segment.height + TowerLayout.segmentGap
+            }
+            let ring = SCNTorus(ringRadius: CGFloat(tower.width * 0.7), pipeRadius: 0.08)
+            let ringMaterial = SCNMaterial()
+            ringMaterial.diffuse.contents = UIColor(LensTheme.cyan).withAlphaComponent(0.45)
+            ringMaterial.emission.contents = UIColor(LensTheme.cyan).withAlphaComponent(0.35)
+            ring.materials = [ringMaterial]
+            let ringNode = SCNNode(geometry: ring)
+            ringNode.position = SCNVector3(0, 0.06, 0)
+            group.addChildNode(ringNode)
+            root.addChildNode(group)
+            nodeLookup[tower.id] = group
+            for segment in tower.segments {
+                nodeLookup[segment.id] = group
+            }
+        }
+    }
+
+    private func frameGraph(_ nodes: [LayoutNode]) {
         guard !nodes.isEmpty else { return }
         let center = nodes.map(\.position).reduce(SIMD3<Float>.zero, +) / Float(nodes.count)
         let span = nodes.map { simd_length($0.position - center) }.max() ?? 20
         cameraNode.position = SCNVector3(center.x, center.y + span * 0.18, center.z + max(span * 2.1, 28))
         cameraNode.look(at: SCNVector3(center.x, center.y, center.z))
+    }
+
+    private func frameTowers(_ snapshot: TowerSnapshot) {
+        let xs = snapshot.towers.map(\.x)
+        let zs = snapshot.towers.map(\.z)
+        let cx = ((xs.min() ?? 0) + (xs.max() ?? 0)) / 2
+        let cz = ((zs.min() ?? 0) + (zs.max() ?? 0)) / 2
+        let span = max((xs.max() ?? 20) - (xs.min() ?? -20), (zs.max() ?? 20) - (zs.min() ?? -20))
+        cameraNode.position = SCNVector3(cx + span * 0.35, max(42, span * 0.55), cz + span * 0.7)
+        cameraNode.look(at: SCNVector3(cx, 0, cz))
+    }
+
+    func startIdleRotation() {
+        guard kind == .graph else { return }
+        root.removeAction(forKey: "idle-rotate")
+        root.runAction(
+            SCNAction.repeatForever(SCNAction.rotateBy(x: 0, y: CGFloat.pi / 9, z: 0, duration: 16)),
+            forKey: "idle-rotate"
+        )
+    }
+
+    func stopIdleRotation() {
+        root.removeAction(forKey: "idle-rotate")
     }
 
     private func addLight(color: UIColor, position: SCNVector3, intensity: CGFloat) {
@@ -210,5 +322,9 @@ final class GraphSceneController: NSObject, ObservableObject {
         node.light?.intensity = intensity
         node.position = position
         lights.addChildNode(node)
+    }
+
+    private func uiColor(_ rgb: SIMD3<Float>) -> UIColor {
+        UIColor(red: CGFloat(rgb.x), green: CGFloat(rgb.y), blue: CGFloat(rgb.z), alpha: 1)
     }
 }

@@ -51,6 +51,7 @@ enum GraphBuilder {
                 }
                 parent = "pkg:\(cursor)"
             }
+            let loc = max(1, file.source.split(separator: "\n", omittingEmptySubsequences: false).count)
             add(
                 GraphNode(
                     id: file.relativePath,
@@ -58,7 +59,8 @@ enum GraphBuilder {
                     kind: .file,
                     language: file.language == .unknown ? nil : file.language.rawValue,
                     sourceFile: file.relativePath,
-                    sourceLocation: "L1"
+                    sourceLocation: "L1",
+                    lineCount: loc
                 )
             )
             edges.append(GraphEdge(source: parent, target: file.relativePath, relation: .contains))
@@ -80,7 +82,8 @@ enum GraphBuilder {
                         kind: symbol.kind,
                         language: file.language == .unknown ? nil : file.language.rawValue,
                         sourceFile: file.relativePath,
-                        sourceLocation: "L\(symbol.line)"
+                        sourceLocation: "L\(symbol.line)",
+                        lineCount: 3
                     )
                 )
                 edges.append(GraphEdge(source: file.relativePath, target: id, relation: .contains))

@@ -14,9 +14,21 @@ struct GraphSceneView: UIViewRepresentable {
         view.isPlaying = true
         view.autoenablesDefaultLighting = false
         view.pointOfView = controller.cameraNode
+        view.defaultCameraController.interactionMode = .orbitTurntable
+        view.defaultCameraController.inertiaEnabled = true
+
         let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.tapped(_:)))
         tap.cancelsTouchesInView = false
+        tap.delegate = context.coordinator
         view.addGestureRecognizer(tap)
+
+        let doubleTap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.doubleTapped(_:)))
+        doubleTap.numberOfTapsRequired = 2
+        doubleTap.cancelsTouchesInView = false
+        doubleTap.delegate = context.coordinator
+        view.addGestureRecognizer(doubleTap)
+        tap.require(toFail: doubleTap)
+
         context.coordinator.view = view
         return view
     }
@@ -31,7 +43,7 @@ struct GraphSceneView: UIViewRepresentable {
     }
 
     @MainActor
-    final class Coordinator {
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
         let controller: GraphSceneController
         weak var view: SCNView?
 
@@ -41,8 +53,16 @@ struct GraphSceneView: UIViewRepresentable {
 
         @objc func tapped(_ gesture: UITapGestureRecognizer) {
             guard let view else { return }
-            controller.stopIdleRotation()
             controller.handleTap(at: gesture.location(in: view), in: view)
+        }
+
+        @objc func doubleTapped(_ gesture: UITapGestureRecognizer) {
+            guard let view else { return }
+            controller.handleDoubleTap(at: gesture.location(in: view), in: view)
+        }
+
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+            true
         }
     }
 }

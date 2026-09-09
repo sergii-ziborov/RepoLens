@@ -12,7 +12,10 @@ final class AppModel {
     var selectedNodeID: String?
     var colorMode: ColorMode = .language
     var layer: GraphLayer = .overview
+    var visualization: VisualizationMode = .towers
+    var towerSnapshot: TowerSnapshot?
     var visibleRelations: Set<RelationKind> = [.imports, .calls]
+    var isCloningFamily = false
     var search: String = ""
     var status: String?
     var progress: Double?
@@ -41,20 +44,26 @@ final class AppModel {
 
     func bootstrap() {
         items = store.loadCatalog()
-        if items.isEmpty {
+        seedWeavatrixFamily()
+        if !items.contains(where: { $0.origin == .sample }) {
             let sample = SampleGraph.libraryItem()
-            items = [sample]
-            try? store.saveCatalog(items)
+            items.insert(sample, at: 0)
             try? store.saveGraph(SampleGraph.make(), for: sample.id)
         }
+        try? store.saveCatalog(items)
         sceneController.onSelect = { [weak self] id in
             Task { @MainActor in
                 self?.selectedNodeID = id
             }
         }
-        if let first = items.first {
+        if let rust = items.first(where: { $0.name == "weavatrix-rust" && $0.fileCount > 0 }) {
+            open(rust.id)
+        } else if let firstBuilt = items.first(where: { $0.fileCount > 0 }) {
+            open(firstBuilt.id)
+        } else if let first = items.first {
             open(first.id)
         }
+        Task { await cloneWeavatrixCoreIfNeeded() }
     }
 
     func open(_ id: UUID) {
@@ -63,6 +72,10 @@ final class AppModel {
         if var item = items.first(where: { $0.id == id }) {
             item.lastOpenedAt = Date()
             upsert(item)
+            if item.origin == .catalog && item.fileCount == 0 {
+                Task { await addFromURL(item.remoteURL ?? "https://github.com/\(item.owner ?? "Weavatrix")/\(item.name)") }
+                return
+            }
         }
         if let graph = store.loadGraph(for: id) {
             apply(graph)
@@ -71,6 +84,7 @@ final class AppModel {
         } else {
             graph = nil
             layout = nil
+            towerSnapshot = nil
         }
     }
 
@@ -82,28 +96,67 @@ final class AppModel {
 
     func relayout() {
         guard let graph else { return }
-        let snapshot = ForceLayout.layout(
-            graph: graph,
-            layer: layer,
-            colorMode: colorMode,
-            selectedID: selectedNodeID
-        )
-        layout = snapshot
-        sceneController.apply(snapshot, selectedID: selectedNodeID)
+        switch visualization {
+        case .graph:
+            let snapshot = ForceLayout.layout(
+                graph: graph,
+                layer: layer,
+                colorMode: colorMode,
+                selectedID: selectedNodeID
+            )
+            layout = snapshot
+            sceneController.applyGraph(snapshot, selectedID: selectedNodeID)
+        case .towers:
+            let snapshot = TowerLayout.layout(graph: graph, colorMode: colorMode)
+            towerSnapshot = snapshot
+            sceneController.applyTowers(snapshot, selectedID: selectedNodeID)
+        }
     }
 
     func selectNode(_ id: String?) {
         selectedNodeID = id
-        sceneController.select(id)
-        relayout()
+        sceneController.selectWithoutRebuild(id)
     }
 
-    func addFromURL(_ raw: String) async {
+    func seedWeavatrixFamily() {
+        for entry in WeavatrixCatalog.entries {
+            let card = WeavatrixCatalog.libraryItem(for: entry)
+            if !items.contains(where: { $0.name == entry.name && $0.owner == entry.owner }) {
+                items.append(card)
+            }
+        }
+    }
+
+    func cloneWeavatrixCoreIfNeeded() async {
+        let missing = WeavatrixCatalog.core.filter { entry in
+            guard let item = items.first(where: { $0.name == entry.name }) else { return true }
+            return item.fileCount == 0 && store.loadGraph(for: item.id) == nil
+        }
+        guard !missing.isEmpty else { return }
+        isCloningFamily = true
+        for entry in missing {
+            status = "Cloning \(entry.name)…"
+            await addFromURL(entry.url, select: entry.name == "weavatrix-rust")
+        }
+        isCloningFamily = false
+        status = "Weavatrix family ready"
+    }
+
+    var intersections: [CrossRepoHit] {
+        let graphs = items.compactMap { item -> (String, RepoGraph)? in
+            guard let graph = store.loadGraph(for: item.id) else { return nil }
+            return (item.name, graph)
+        }
+        return CrossRepo.intersections(graphs: graphs)
+    }
+
+    func addFromURL(_ raw: String, select: Bool = true) async {
         do {
             isWorking = true
             errorMessage = nil
             let parsed = try GitURLParser.parse(raw)
-            let id = UUID()
+            let existing = items.first { $0.name == parsed.name && ($0.owner == parsed.owner || $0.host == parsed.host) }
+            let id = existing?.id ?? UUID()
             let sourceRoot = store.sourceRoot(for: id)
             progress = 0.1
             status = "Downloading \(parsed.owner)/\(parsed.name)…"
@@ -128,19 +181,21 @@ final class AppModel {
                 defaultBranch: result.remote.defaultBranch,
                 origin: .git,
                 languageHint: result.remote.language,
-                addedAt: Date(),
+                addedAt: existing?.addedAt ?? Date(),
                 lastOpenedAt: Date(),
                 nodeCount: graph.stats.nodeCount,
                 edgeCount: graph.stats.edgeCount,
                 fileCount: graph.stats.fileCount,
                 buildMilliseconds: graph.stats.buildMilliseconds,
                 revision: graph.revision,
-                notes: result.remote.description
+                notes: result.remote.description ?? existing?.notes
             )
             upsert(item)
-            selectedID = id
-            apply(graph)
-            showAddRepo = false
+            if select {
+                selectedID = id
+                apply(graph)
+                showAddRepo = false
+            }
         } catch {
             errorMessage = error.localizedDescription
             status = nil

@@ -37,7 +37,8 @@ enum GraphJSONCodec {
                 language: string(raw["language"]) ?? string(raw["lang"]),
                 sourceFile: string(raw["source_file"]) ?? string(raw["file"]) ?? (inferredKind == .file ? id : nil),
                 sourceLocation: string(raw["source_location"]) ?? string(raw["span"]),
-                community: int(raw["community"]) ?? 0
+                community: int(raw["community"]) ?? 0,
+                lineCount: int(raw["line_count"]) ?? int(raw["loc"]) ?? 1
             )
         }
 
@@ -84,7 +85,8 @@ enum GraphJSONCodec {
                     "kind": node.kind.rawValue,
                     "community": node.community,
                     "in_degree": node.inDegree,
-                    "out_degree": node.outDegree
+                    "out_degree": node.outDegree,
+                    "line_count": node.lineCount
                 ]
                 if let language = node.language { item["language"] = language }
                 if let sourceFile = node.sourceFile { item["source_file"] = sourceFile }

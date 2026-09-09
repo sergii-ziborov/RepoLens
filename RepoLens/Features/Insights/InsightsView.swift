@@ -14,6 +14,18 @@ struct InsightsView: View {
                         StatChip(title: "Endpoints", value: "\(graph.endpoints.count)", tint: LensTheme.coral)
                     }
 
+                    if !model.intersections.isEmpty {
+                        section("Weavatrix crossings") {
+                            ForEach(model.intersections.prefix(24)) { hit in
+                                row(
+                                    color: LensTheme.gold,
+                                    title: hit.label,
+                                    detail: "\(hit.kind) · \(hit.detail)"
+                                )
+                            }
+                        }
+                    }
+
                     section("Languages") {
                         ForEach(graph.stats.languages.sorted(by: { $0.value > $1.value }), id: \.key) { language, count in
                             row(color: LensTheme.languageColor(language), title: language, detail: "\(count) files")

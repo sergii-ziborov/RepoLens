@@ -6,13 +6,23 @@ struct GraphToolbar: View {
     var body: some View {
         @Bindable var model = model
         HStack(spacing: 10) {
-            Picker("Layer", selection: $model.layer) {
-                ForEach(GraphLayer.allCases) { layer in
-                    Text(layer.title).tag(layer)
+            Picker("View", selection: $model.visualization) {
+                ForEach(VisualizationMode.allCases) { mode in
+                    Text(mode.title).tag(mode)
                 }
             }
             .pickerStyle(.segmented)
-            .frame(maxWidth: 180)
+            .frame(maxWidth: 160)
+
+            if model.visualization == .graph {
+                Picker("Layer", selection: $model.layer) {
+                    ForEach(GraphLayer.allCases) { layer in
+                        Text(layer.title).tag(layer)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .frame(maxWidth: 140)
+            }
 
             Menu {
                 Picker("Color", selection: $model.colorMode) {

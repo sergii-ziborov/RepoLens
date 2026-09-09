@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		01F5D82D6866F745BA6AA8F7 /* TowerLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DA99C87AC714A7113C4BE3A /* TowerLayoutTests.swift */; };
 		042C6A69DAD17EE2343C56AD /* InsightsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCF15CE691802D7E2C948B64 /* InsightsView.swift */; };
 		0611F2D75DF3B5A769965A40 /* GraphBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B150E830BCAEABC183967C0 /* GraphBuilder.swift */; };
 		0A28725D138A0A5503E03103 /* Extractors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F9F2F5E5C8F701B78061589 /* Extractors.swift */; };
@@ -14,6 +15,7 @@
 		163A559F1EE4FF8467F0EFB0 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8102D4FD696A1C4E99481DFD /* RootView.swift */; };
 		1D2FBE2C98C3AFA4520B41D3 /* GraphJSONTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA4A446ABD1C48380019F594 /* GraphJSONTests.swift */; };
 		2ACB8ABE6E3300726FEDC1DB /* GraphJSON.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7429E193BCF90B9DE59A07D /* GraphJSON.swift */; };
+		3502C64AF43ED60E17485352 /* WeavatrixCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27D937864EE246F066B1488F /* WeavatrixCatalog.swift */; };
 		40262DA50D8B798806744405 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D34FFCC77D80CE5D643D398E /* SettingsView.swift */; };
 		45C8CDC9FBEF0F445B5174B2 /* RepoCloner.swift in Sources */ = {isa = PBXBuildFile; fileRef = A23D32CFFC1924B88D47897E /* RepoCloner.swift */; };
 		4F62E2633E68D8190C655C0C /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB6FC870059F6F9EF8D4A8CC /* Components.swift */; };
@@ -21,6 +23,7 @@
 		59CE46729F9C81F1CB3DBA93 /* LibraryItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F9A8A6739B1D61BAD09B689 /* LibraryItem.swift */; };
 		655DB093D4CE967FE7F9752C /* GitHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5966B55A48E1D753558EE5A7 /* GitHost.swift */; };
 		66F5011E0404CD95B6463279 /* URLParsingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91D9419D19118FE9B366EEBC /* URLParsingTests.swift */; };
+		6C8479100B7C4A5F5183A8A4 /* CrossRepo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B46666F4A2D37DDA60387CC /* CrossRepo.swift */; };
 		6E721A7822441864B29F7321 /* RepoGraph.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E4B85E05A2D8A67592DF8CB /* RepoGraph.swift */; };
 		702096C7A04EC5D6BB28967B /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CF510906A92868CBB20F3EC /* LibraryView.swift */; };
 		71899199C3894CDD272BBA05 /* InspectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AF4AD692E2A7904C8BAC7EF /* InspectorView.swift */; };
@@ -40,6 +43,7 @@
 		DC1D629F182C770FC125F600 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = D2C94D9D9E26DBABE09A8041 /* ZIPFoundation */; };
 		DFE515AAEDA88BCB3F870D60 /* SampleGraph.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FF41DA1829866C363024AE8 /* SampleGraph.swift */; };
 		E16B8CDFB066B038A9BA47E4 /* GraphSceneController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27E6E3B55E16176B80A3E7D1 /* GraphSceneController.swift */; };
+		E27CF1A9BDEF8CB7B37C88DA /* TowerLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 499A827301264BDD86C827E0 /* TowerLayout.swift */; };
 		E90C2D0A8A76F99736FD0D30 /* ForceLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 466D261334D458C2D437A83B /* ForceLayout.swift */; };
 		F0B233BCC498E83CBABA3106 /* RepoCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86DB96D489E64DAF68A1999E /* RepoCard.swift */; };
 		F7A746F7E02D40E6E55B0DC2 /* KeychainTokenStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 124EF778C0F52A46F9746A84 /* KeychainTokenStore.swift */; };
@@ -69,11 +73,13 @@
 		0B150E830BCAEABC183967C0 /* GraphBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GraphBuilder.swift; sourceTree = "<group>"; };
 		124EF778C0F52A46F9746A84 /* KeychainTokenStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainTokenStore.swift; sourceTree = "<group>"; };
 		271851A7023437DB940A6030 /* RepoLensApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepoLensApp.swift; sourceTree = "<group>"; };
+		27D937864EE246F066B1488F /* WeavatrixCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeavatrixCatalog.swift; sourceTree = "<group>"; };
 		27E6E3B55E16176B80A3E7D1 /* GraphSceneController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GraphSceneController.swift; sourceTree = "<group>"; };
 		29A3485D8A95B7A6E75CFD39 /* Language.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Language.swift; sourceTree = "<group>"; };
 		2FF3918CEE42A59E261C27CC /* RepoLensUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = RepoLensUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		39E10FB63F2B917144F00FB4 /* RepoLens.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = RepoLens.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		466D261334D458C2D437A83B /* ForceLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForceLayout.swift; sourceTree = "<group>"; };
+		499A827301264BDD86C827E0 /* TowerLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TowerLayout.swift; sourceTree = "<group>"; };
 		5769FB86EE3AAAA7E0135298 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		5966B55A48E1D753558EE5A7 /* GitHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitHost.swift; sourceTree = "<group>"; };
 		5CF510906A92868CBB20F3EC /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
@@ -83,6 +89,7 @@
 		647B05BBF90877CEA5AECBFF /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		658B62E9F3B290EA9B1B3DA5 /* RemoteRepo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteRepo.swift; sourceTree = "<group>"; };
 		65ED46177FC5A6C289648D39 /* RepoScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepoScanner.swift; sourceTree = "<group>"; };
+		6B46666F4A2D37DDA60387CC /* CrossRepo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrossRepo.swift; sourceTree = "<group>"; };
 		6B67DC295B7454711CD5C8BB /* GraphSceneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GraphSceneView.swift; sourceTree = "<group>"; };
 		8102D4FD696A1C4E99481DFD /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		83DC1C7F7F2E63581FF1DA55 /* RepoLensTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = RepoLensTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -90,6 +97,7 @@
 		86DB96D489E64DAF68A1999E /* RepoCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepoCard.swift; sourceTree = "<group>"; };
 		8AF4AD692E2A7904C8BAC7EF /* InspectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InspectorView.swift; sourceTree = "<group>"; };
 		8B31501255BE01BFF9CAA799 /* GraphAnalytics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GraphAnalytics.swift; sourceTree = "<group>"; };
+		8DA99C87AC714A7113C4BE3A /* TowerLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TowerLayoutTests.swift; sourceTree = "<group>"; };
 		913B978880037B88DF608E76 /* RepoLensUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepoLensUITests.swift; sourceTree = "<group>"; };
 		91D9419D19118FE9B366EEBC /* URLParsingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URLParsingTests.swift; sourceTree = "<group>"; };
 		98001C15E3291DFA49065093 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
@@ -252,6 +260,7 @@
 		911605EF83794378EF2A2E88 /* Engine */ = {
 			isa = PBXGroup;
 			children = (
+				6B46666F4A2D37DDA60387CC /* CrossRepo.swift */,
 				5F9F2F5E5C8F701B78061589 /* Extractors.swift */,
 				466D261334D458C2D437A83B /* ForceLayout.swift */,
 				8B31501255BE01BFF9CAA799 /* GraphAnalytics.swift */,
@@ -259,6 +268,8 @@
 				29A3485D8A95B7A6E75CFD39 /* Language.swift */,
 				65ED46177FC5A6C289648D39 /* RepoScanner.swift */,
 				5FF41DA1829866C363024AE8 /* SampleGraph.swift */,
+				499A827301264BDD86C827E0 /* TowerLayout.swift */,
+				27D937864EE246F066B1488F /* WeavatrixCatalog.swift */,
 			);
 			path = Engine;
 			sourceTree = "<group>";
@@ -287,6 +298,7 @@
 				04D96B7F4EBD3B48D7322927 /* AnalyticsTests.swift */,
 				98F7FE44B63C6CA01CF5EDAB /* GraphBuilderTests.swift */,
 				FA4A446ABD1C48380019F594 /* GraphJSONTests.swift */,
+				8DA99C87AC714A7113C4BE3A /* TowerLayoutTests.swift */,
 				91D9419D19118FE9B366EEBC /* URLParsingTests.swift */,
 			);
 			path = RepoLensTests;
@@ -435,6 +447,7 @@
 				A02A3781FA4FDE0FFB5C2A9A /* AddRepoView.swift in Sources */,
 				FB0EADF487A0BB4F7C44E621 /* AppModel.swift in Sources */,
 				4F62E2633E68D8190C655C0C /* Components.swift in Sources */,
+				6C8479100B7C4A5F5183A8A4 /* CrossRepo.swift in Sources */,
 				0A28725D138A0A5503E03103 /* Extractors.swift in Sources */,
 				E90C2D0A8A76F99736FD0D30 /* ForceLayout.swift in Sources */,
 				655DB093D4CE967FE7F9752C /* GitHost.swift in Sources */,
@@ -462,6 +475,8 @@
 				DFE515AAEDA88BCB3F870D60 /* SampleGraph.swift in Sources */,
 				40262DA50D8B798806744405 /* SettingsView.swift in Sources */,
 				83E6ADD7DC445DDBBA64760A /* Theme.swift in Sources */,
+				E27CF1A9BDEF8CB7B37C88DA /* TowerLayout.swift in Sources */,
+				3502C64AF43ED60E17485352 /* WeavatrixCatalog.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -480,6 +495,7 @@
 				7611BA1FC1A3A1F070CE0C92 /* AnalyticsTests.swift in Sources */,
 				4FC05191171E6AF532827299 /* GraphBuilderTests.swift in Sources */,
 				1D2FBE2C98C3AFA4520B41D3 /* GraphJSONTests.swift in Sources */,
+				01F5D82D6866F745BA6AA8F7 /* TowerLayoutTests.swift in Sources */,
 				66F5011E0404CD95B6463279 /* URLParsingTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
