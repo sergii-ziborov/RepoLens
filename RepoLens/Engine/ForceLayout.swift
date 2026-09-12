@@ -26,6 +26,18 @@ struct LayoutSnapshot: Hashable, Sendable {
 }
 
 enum ForceLayout {
+    private struct GridKey: Hashable, Comparable {
+        var x: Int
+        var y: Int
+        var z: Int
+
+        static func < (lhs: GridKey, rhs: GridKey) -> Bool {
+            if lhs.x != rhs.x { return lhs.x < rhs.x }
+            if lhs.y != rhs.y { return lhs.y < rhs.y }
+            return lhs.z < rhs.z
+        }
+    }
+
     static func layout(
         graph: RepoGraph,
         layer: GraphLayer,
@@ -51,79 +63,102 @@ enum ForceLayout {
             }
         }
 
-        let ids = Set(seedNodes.map(\.id))
+        let nodeList = seedNodes
+        let ids = Set(nodeList.map(\.id))
         let layoutEdges = graph.edges.filter { edge in
             ids.contains(edge.source) && ids.contains(edge.target) && !edge.relation.isStructural
         }
+        let indexByID = Dictionary(uniqueKeysWithValues: nodeList.enumerated().map { ($0.element.id, $0.offset) })
+        let edgePairs = layoutEdges.compactMap { edge -> (Int, Int)? in
+            guard let source = indexByID[edge.source], let target = indexByID[edge.target] else { return nil }
+            return (source, target)
+        }
 
-        var positions: [String: SIMD3<Float>] = [:]
-        let communities = Dictionary(grouping: seedNodes, by: \.community)
+        let communities = Dictionary(grouping: nodeList, by: \.community)
         let communityCenters = communityCenters(count: max(communities.count, 1))
         var communityIndex: [Int: Int] = [:]
         for (index, key) in communities.keys.sorted().enumerated() {
             communityIndex[key] = index
         }
 
-        for node in seedNodes {
+        var positions: [SIMD3<Float>] = []
+        positions.reserveCapacity(nodeList.count)
+        var nodeCommunityIndices: [Int] = []
+        nodeCommunityIndices.reserveCapacity(nodeList.count)
+        for node in nodeList {
+            let centerIndex = communityIndex[node.community] ?? 0
             let center = communityCenters[communityIndex[node.community] ?? 0]
             let jitter = SIMD3<Float>(hashUnit(node.id, 1), hashUnit(node.id, 2), hashUnit(node.id, 3)) * 8
-            positions[node.id] = center + jitter
+            positions.append(center + jitter)
+            nodeCommunityIndices.append(centerIndex)
         }
+        let farFieldGroupCount = min(max(communities.count, 1), 24)
+        var farFieldGroupByCommunity: [Int: Int] = [:]
+        for (index, community) in communities.keys.sorted().enumerated() {
+            farFieldGroupByCommunity[community] = index % farFieldGroupCount
+        }
+        let farFieldGroups = nodeList.map { farFieldGroupByCommunity[$0.community] ?? 0 }
 
         let repulsion: Float = 18
         let attraction: Float = 0.045
         let damping: Float = 0.86
-        var velocities: [String: SIMD3<Float>] = Dictionary(uniqueKeysWithValues: seedNodes.map { ($0.id, .zero) })
+        var velocities = Array(repeating: SIMD3<Float>.zero, count: nodeList.count)
+        let effectiveIterations: Int = {
+            if nodeList.count > 600 { return min(iterations, 32) }
+            if nodeList.count > 300 { return min(iterations, 40) }
+            return iterations
+        }()
 
-        let nodeList = seedNodes
-        for _ in 0..<iterations {
-            var forces: [String: SIMD3<Float>] = Dictionary(uniqueKeysWithValues: nodeList.map { ($0.id, .zero) })
-            for i in 0..<nodeList.count {
-                for j in (i + 1)..<nodeList.count {
-                    let a = nodeList[i]
-                    let b = nodeList[j]
-                    guard let pa = positions[a.id], let pb = positions[b.id] else { continue }
-                    var delta = pa - pb
-                    let dist = max(simd_length(delta), 0.35)
-                    delta /= dist
-                    var strength = repulsion / (dist * dist)
-                    if a.community == b.community { strength *= 0.55 }
-                    let force = delta * strength
-                    forces[a.id, default: .zero] += force
-                    forces[b.id, default: .zero] -= force
-                }
+        for _ in 0..<effectiveIterations {
+            var forces = Array(repeating: SIMD3<Float>.zero, count: nodeList.count)
+            if nodeList.count <= 220 {
+                applyExactRepulsion(
+                    nodes: nodeList,
+                    positions: positions,
+                    repulsion: repulsion,
+                    forces: &forces
+                )
+            } else {
+                applyGridRepulsion(
+                    nodes: nodeList,
+                    positions: positions,
+                    farFieldGroups: farFieldGroups,
+                    farFieldGroupCount: farFieldGroupCount,
+                    repulsion: repulsion,
+                    forces: &forces
+                )
             }
-            for edge in layoutEdges {
-                guard let pa = positions[edge.source], let pb = positions[edge.target] else { continue }
-                var delta = pb - pa
+
+            for (source, target) in edgePairs {
+                var delta = positions[target] - positions[source]
                 let dist = simd_length(delta)
                 if dist < 0.0001 { continue }
                 delta /= dist
                 let spring = (dist - 7) * attraction
                 let force = delta * spring
-                forces[edge.source, default: .zero] += force
-                forces[edge.target, default: .zero] -= force
+                forces[source] += force
+                forces[target] -= force
             }
-            for node in nodeList {
-                if let index = communityIndex[node.community] {
-                    let center = communityCenters[index]
-                    if let position = positions[node.id] {
-                        forces[node.id, default: .zero] += (center - position) * 0.012
-                    }
+
+            for index in nodeList.indices {
+                let center = communityCenters[nodeCommunityIndices[index]]
+                forces[index] += (center - positions[index]) * 0.012
+                var velocity = (velocities[index] + forces[index]) * damping
+                let speed = simd_length(velocity)
+                if speed > 3.2 {
+                    velocity *= 3.2 / speed
                 }
-                var velocity = (velocities[node.id] ?? .zero) + (forces[node.id] ?? .zero)
-                velocity *= damping
-                velocities[node.id] = velocity
-                positions[node.id, default: .zero] += velocity
+                velocities[index] = velocity
+                positions[index] += velocity
             }
         }
 
         let maxDegree = max(nodeList.map(\.degree).max() ?? 1, 1)
-        let layoutNodes = nodeList.map { node in
+        let layoutNodes = nodeList.enumerated().map { index, node in
             let radius = 0.35 + (Float(node.degree) / Float(maxDegree)) * 1.4
             return LayoutNode(
                 id: node.id,
-                position: positions[node.id] ?? .zero,
+                position: positions[index],
                 radius: radius,
                 colorModeValue: color(for: node, mode: colorMode, maxDegree: maxDegree),
                 community: node.community,
@@ -139,6 +174,117 @@ enum ForceLayout {
             edges: layoutEdges.map { LayoutEdge(source: $0.source, target: $0.target, relation: $0.relation) },
             truncated: graph.files().count > seedNodes.filter { $0.kind == .file }.count
         )
+    }
+
+    private static func applyExactRepulsion(
+        nodes: [GraphNode],
+        positions: [SIMD3<Float>],
+        repulsion: Float,
+        forces: inout [SIMD3<Float>]
+    ) {
+        guard nodes.count > 1 else { return }
+        for i in 0..<(nodes.count - 1) {
+            for j in (i + 1)..<nodes.count {
+                applyPairRepulsion(
+                    i,
+                    j,
+                    nodes: nodes,
+                    positions: positions,
+                    repulsion: repulsion,
+                    forces: &forces
+                )
+            }
+        }
+    }
+
+    /// Retains exact forces for nearby nodes and collapses the far field into a
+    /// small set of community centroids. This removes the O(n²), dictionary-heavy
+    /// hot path that stalled larger repositories on iPhone.
+    private static func applyGridRepulsion(
+        nodes: [GraphNode],
+        positions: [SIMD3<Float>],
+        farFieldGroups: [Int],
+        farFieldGroupCount: Int,
+        repulsion: Float,
+        forces: inout [SIMD3<Float>]
+    ) {
+        let cellSize: Float = 6
+        var buckets: [GridKey: [Int]] = [:]
+        buckets.reserveCapacity(nodes.count / 3)
+
+        for index in nodes.indices {
+            let position = positions[index]
+            let key = GridKey(
+                x: Int(floor(position.x / cellSize)),
+                y: Int(floor(position.y / cellSize)),
+                z: Int(floor(position.z / cellSize))
+            )
+            buckets[key, default: []].append(index)
+        }
+
+        for key in buckets.keys.sorted() {
+            let indices = buckets[key] ?? []
+            guard indices.count > 1 else { continue }
+            for left in 0..<(indices.count - 1) {
+                for right in (left + 1)..<indices.count {
+                    applyPairRepulsion(
+                        indices[left],
+                        indices[right],
+                        nodes: nodes,
+                        positions: positions,
+                        repulsion: repulsion,
+                        forces: &forces
+                    )
+                }
+            }
+        }
+
+        var groupSums = Array(repeating: SIMD3<Float>.zero, count: farFieldGroupCount)
+        var groupCounts = Array(repeating: 0, count: farFieldGroupCount)
+        for index in nodes.indices {
+            let group = farFieldGroups[index]
+            groupSums[group] += positions[index]
+            groupCounts[group] += 1
+        }
+
+        for index in nodes.indices {
+            let ownGroup = farFieldGroups[index]
+            for group in 0..<farFieldGroupCount {
+                var count = groupCounts[group]
+                var sum = groupSums[group]
+                if group == ownGroup {
+                    count -= 1
+                    sum -= positions[index]
+                }
+                guard count > 0 else { continue }
+                let center = sum / Float(count)
+                var delta = positions[index] - center
+                let distance = max(simd_length(delta), 3.5)
+                delta /= distance
+                let cohesion: Float = group == ownGroup ? 0.55 : 1
+                forces[index] += delta * (repulsion * Float(count) * cohesion / (distance * distance))
+            }
+        }
+    }
+
+    private static func applyPairRepulsion(
+        _ first: Int,
+        _ second: Int,
+        nodes: [GraphNode],
+        positions: [SIMD3<Float>],
+        repulsion: Float,
+        forces: inout [SIMD3<Float>]
+    ) {
+        var delta = positions[first] - positions[second]
+        let distance = max(simd_length(delta), 0.35)
+        delta /= distance
+        var strength = repulsion / (distance * distance)
+        if nodes[first].community == nodes[second].community {
+            strength *= 0.55
+        }
+        let force = delta * strength
+        forces[first] += force
+        forces[second] -= force
     }
 
     private static func communityCenters(count: Int) -> [SIMD3<Float>] {

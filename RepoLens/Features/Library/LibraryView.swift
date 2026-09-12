@@ -3,6 +3,11 @@ import SwiftUI
 struct LibraryView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.horizontalSizeClass) private var sizeClass
+    var onOpen: (() -> Void)?
+
+    init(onOpen: (() -> Void)? = nil) {
+        self.onOpen = onOpen
+    }
 
     var body: some View {
         @Bindable var model = model
@@ -28,12 +33,14 @@ struct LibraryView: View {
                             }
                             .buttonStyle(.plain)
                         } else {
-                            NavigationLink {
-                                GraphWorkspaceView()
-                                    .onAppear { model.open(item.id) }
+                            Button {
+                                model.open(item.id)
+                                onOpen?()
                             } label: {
                                 RepoCard(item: item, selected: item.id == model.selectedID)
                             }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("repository-\(item.id.uuidString)")
                         }
                     }
                     .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12))

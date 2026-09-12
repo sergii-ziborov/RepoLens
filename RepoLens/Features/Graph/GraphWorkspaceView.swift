@@ -24,6 +24,17 @@ struct GraphWorkspaceView: View {
 
                 VStack {
                     GraphToolbar()
+                    if model.isLayingOut {
+                        HStack(spacing: 8) {
+                            ProgressView()
+                                .controlSize(.small)
+                            Text(model.visualization == .graph ? "Laying out graph…" : "Building towers…")
+                                .font(.caption.weight(.medium))
+                        }
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                        .background(.ultraThinMaterial, in: Capsule())
+                    }
                     if !query.isEmpty {
                         searchHits
                     }
@@ -72,33 +83,43 @@ struct GraphWorkspaceView: View {
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $query, placement: .toolbar, prompt: "Find a file or symbol")
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button {
-                    model.showInspector.toggle()
-                } label: {
-                    Image(systemName: "sidebar.trailing")
-                }
-                .opacity(sizeClass == .regular ? 1 : 0)
-            }
-            ToolbarItem(placement: .secondaryAction) {
-                Button("Rebuild") {
-                    Task { await model.rebuildSelected() }
-                }
-            }
-            ToolbarItem(placement: .secondaryAction) {
-                NavigationLink {
-                    InsightsView()
-                } label: {
-                    Label("Insights", systemImage: "point.3.connected.trianglepath.dotted")
-                }
-            }
-            if sizeClass != .regular {
-                ToolbarItem(placement: .topBarTrailing) {
+            if sizeClass == .regular {
+                ToolbarItem(placement: .primaryAction) {
                     Button {
-                        showInsights = true
+                        model.showInspector.toggle()
                     } label: {
-                        Image(systemName: "info.circle")
+                        Image(systemName: "sidebar.trailing")
                     }
+                }
+                ToolbarItem(placement: .secondaryAction) {
+                    Button("Rebuild") {
+                        Task { await model.rebuildSelected() }
+                    }
+                }
+                ToolbarItem(placement: .secondaryAction) {
+                    NavigationLink {
+                        InsightsView()
+                    } label: {
+                        Label("Insights", systemImage: "point.3.connected.trianglepath.dotted")
+                    }
+                }
+            } else {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Button {
+                            showInsights = true
+                        } label: {
+                            Label("Insights", systemImage: "point.3.connected.trianglepath.dotted")
+                        }
+                        Button {
+                            Task { await model.rebuildSelected() }
+                        } label: {
+                            Label("Rebuild graph", systemImage: "arrow.clockwise")
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis")
+                    }
+                    .accessibilityLabel("Repository actions")
                 }
             }
         }

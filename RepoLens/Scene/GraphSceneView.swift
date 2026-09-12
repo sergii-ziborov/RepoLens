@@ -12,6 +12,7 @@ struct GraphSceneView: UIViewRepresentable {
         view.antialiasingMode = .multisampling2X
         view.preferredFramesPerSecond = ProcessInfo.processInfo.isLowPowerModeEnabled ? 30 : 60
         view.isPlaying = controller.rendersContinuously
+        view.rendersContinuously = controller.rendersContinuously
         view.autoenablesDefaultLighting = false
         view.pointOfView = controller.cameraNode
         view.defaultCameraController.interactionMode = .orbitTurntable
@@ -30,13 +31,33 @@ struct GraphSceneView: UIViewRepresentable {
         tap.require(toFail: doubleTap)
 
         context.coordinator.view = view
+        context.coordinator.lastSceneRevision = controller.sceneRevision
+        if !controller.rendersContinuously {
+            context.coordinator.primeStaticFrame(revision: controller.sceneRevision)
+        }
         return view
     }
 
     func updateUIView(_ uiView: SCNView, context: Context) {
         uiView.scene = controller.scene
         uiView.pointOfView = controller.cameraNode
-        uiView.isPlaying = controller.rendersContinuously
+        if controller.rendersContinuously {
+            context.coordinator.staticFrameTask?.cancel()
+            context.coordinator.staticFrameTask = nil
+            uiView.isPlaying = true
+            uiView.rendersContinuously = true
+        } else if context.coordinator.lastSceneRevision == controller.sceneRevision,
+                  context.coordinator.staticFrameTask == nil {
+            uiView.rendersContinuously = false
+            uiView.isPlaying = false
+        }
+        if context.coordinator.lastSceneRevision != controller.sceneRevision {
+            context.coordinator.lastSceneRevision = controller.sceneRevision
+            uiView.setNeedsDisplay()
+            if !controller.rendersContinuously {
+                context.coordinator.primeStaticFrame(revision: controller.sceneRevision)
+            }
+        }
     }
 
     func makeCoordinator() -> Coordinator {
@@ -47,9 +68,30 @@ struct GraphSceneView: UIViewRepresentable {
     final class Coordinator: NSObject, UIGestureRecognizerDelegate {
         let controller: GraphSceneController
         weak var view: SCNView?
+        var lastSceneRevision = -1
+        var staticFrameTask: Task<Void, Never>?
 
         init(controller: GraphSceneController) {
             self.controller = controller
+        }
+
+        func primeStaticFrame(revision: Int) {
+            guard let view else { return }
+            staticFrameTask?.cancel()
+            view.isPlaying = true
+            view.rendersContinuously = true
+            staticFrameTask = Task { @MainActor [weak self, weak view] in
+                try? await Task.sleep(nanoseconds: 120_000_000)
+                guard !Task.isCancelled,
+                      let self,
+                      let view,
+                      revision == self.controller.sceneRevision,
+                      !self.controller.rendersContinuously else { return }
+                view.rendersContinuously = false
+                view.isPlaying = false
+                view.setNeedsDisplay()
+                self.staticFrameTask = nil
+            }
         }
 
         @objc func tapped(_ gesture: UITapGestureRecognizer) {

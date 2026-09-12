@@ -33,7 +33,6 @@ final class GraphSceneController: NSObject, ObservableObject {
     let scene = SCNScene()
     let cameraNode = SCNNode()
     private let root = SCNNode()
-    private let lights = SCNNode()
     private var nodeLookup: [String: SCNNode] = [:]
     private var materialCache: [ColorKey: SCNMaterial] = [:]
     private var currentGraph: LayoutSnapshot?
@@ -41,15 +40,15 @@ final class GraphSceneController: NSObject, ObservableObject {
     private var kind: SceneKind = .graph
     @Published var selectedID: String?
     @Published private(set) var rendersContinuously = false
+    @Published private(set) var sceneRevision = 0
     var onSelect: ((String?) -> Void)?
 
     override init() {
         super.init()
         scene.background.contents = UIColor(LensTheme.void)
         scene.rootNode.addChildNode(root)
-        scene.rootNode.addChildNode(lights)
-        scene.fogStartDistance = 120
-        scene.fogEndDistance = 440
+        scene.fogStartDistance = 600
+        scene.fogEndDistance = 1_600
         scene.fogColor = UIColor(LensTheme.void)
 
         cameraNode.name = "camera"
@@ -57,16 +56,14 @@ final class GraphSceneController: NSObject, ObservableObject {
         cameraNode.camera?.zFar = 1_600
         cameraNode.camera?.zNear = 0.2
         cameraNode.camera?.wantsHDR = false
+        cameraNode.camera?.fieldOfView = 56
+        cameraNode.camera?.projectionDirection = .horizontal
         cameraNode.position = SCNVector3(0, 18, 72)
         cameraNode.look(at: SCNVector3Zero)
         scene.rootNode.addChildNode(cameraNode)
 
-        addLight(color: UIColor(LensTheme.cyan), position: SCNVector3(50, 70, 35), intensity: 420)
-        let ambient = SCNNode()
-        ambient.light = SCNLight()
-        ambient.light?.type = .ambient
-        ambient.light?.color = UIColor(white: 0.35, alpha: 1)
-        lights.addChildNode(ambient)
+        // Geometry uses constant/emissive colors so it stays legible on every GPU
+        // without an expensive HDR lighting environment.
     }
 
     func applyGraph(_ snapshot: LayoutSnapshot, selectedID: String?) {
@@ -80,6 +77,7 @@ final class GraphSceneController: NSObject, ObservableObject {
         applyHighlight(selectedID)
         frameGraph(snapshot.nodes)
         startIdleRotation()
+        sceneRevision &+= 1
     }
 
     func applyTowers(_ snapshot: TowerSnapshot, selectedID: String?) {
@@ -98,6 +96,7 @@ final class GraphSceneController: NSObject, ObservableObject {
         applyHighlight(selectedID)
         frameTowers(snapshot)
         rendersContinuously = false
+        sceneRevision &+= 1
     }
 
     func handleTap(at point: CGPoint, in view: SCNView) {
@@ -117,6 +116,7 @@ final class GraphSceneController: NSObject, ObservableObject {
     func selectWithoutRebuild(_ id: String?) {
         selectedID = id
         applyHighlight(id)
+        sceneRevision &+= 1
         onSelect?(id)
     }
 
@@ -189,6 +189,7 @@ final class GraphSceneController: NSObject, ObservableObject {
         }
         cameraNode.position = SCNVector3(position.x + 22, max(height * 0.55, 10), position.z + 28)
         cameraNode.look(at: SCNVector3(position.x, height * 0.45, position.z))
+        sceneRevision &+= 1
     }
 
     private func tower(containing id: String, in snapshot: TowerSnapshot) -> Tower? {
@@ -227,7 +228,7 @@ final class GraphSceneController: NSObject, ObservableObject {
             vertices.append(SCNVector3(a.x, a.y, a.z))
             vertices.append(SCNVector3(b.x, b.y, b.z))
         }
-        addLineGeometry(vertices, color: UIColor(LensTheme.cyan), opacity: 0.38)
+        addLineGeometry(vertices, color: UIColor(LensTheme.cyan), opacity: 0.62)
     }
 
     private func addFloor(_ plates: [TowerPlate]) {
@@ -249,7 +250,7 @@ final class GraphSceneController: NSObject, ObservableObject {
             vertices.append(SCNVector3(maxX, -0.04, z))
             z += TowerLayout.fileSpacing
         }
-        addLineGeometry(vertices, color: UIColor(LensTheme.cyan), opacity: 0.07)
+        addLineGeometry(vertices, color: UIColor(LensTheme.cyan), opacity: 0.16)
     }
 
     private func addPlates(_ plates: [TowerPlate]) {
@@ -257,11 +258,11 @@ final class GraphSceneController: NSObject, ObservableObject {
         for plate in plates {
             let plane = SCNPlane(width: CGFloat(plate.half * 2), height: CGFloat(plate.half * 2))
             let material = SCNMaterial()
-            material.diffuse.contents = UIColor(LensTheme.elevated).withAlphaComponent(0.62)
-            material.emission.contents = UIColor(LensTheme.cyan).withAlphaComponent(0.035)
+            material.diffuse.contents = UIColor(LensTheme.elevated)
+            material.emission.contents = UIColor(LensTheme.elevated)
             material.lightingModel = .constant
             material.isDoubleSided = true
-            material.transparency = 0.72
+            material.transparency = 0.92
             plane.materials = [material]
             let node = SCNNode(geometry: plane)
             node.eulerAngles = SCNVector3(-Float.pi / 2, 0, 0)
@@ -338,11 +339,11 @@ final class GraphSceneController: NSObject, ObservableObject {
 
         for (style, vertices) in grouped {
             let appearance: (UIColor, CGFloat) = switch style {
-            case .local: (UIColor(LensTheme.muted), 0.22)
-            case .imports: (UIColor(LensTheme.cyan), 0.42)
-            case .calls: (UIColor(LensTheme.magenta), 0.44)
-            case .api: (UIColor(LensTheme.coral), 0.54)
-            case .other: (UIColor(LensTheme.gold), 0.34)
+            case .local: (UIColor(LensTheme.muted), 0.42)
+            case .imports: (UIColor(LensTheme.cyan), 0.78)
+            case .calls: (UIColor(LensTheme.magenta), 0.76)
+            case .api: (UIColor(LensTheme.coral), 0.88)
+            case .other: (UIColor(LensTheme.gold), 0.62)
             }
             addLineGeometry(vertices, color: appearance.0, opacity: appearance.1)
         }
@@ -450,10 +451,10 @@ final class GraphSceneController: NSObject, ObservableObject {
                 appendRing(for: tower, to: &normal)
             }
         }
-        addLineGeometry(normal, color: UIColor(LensTheme.cyan), opacity: 0.34)
-        addLineGeometry(entry, color: UIColor(LensTheme.mint), opacity: 0.82)
-        addLineGeometry(dead, color: UIColor(LensTheme.coral), opacity: 0.78)
-        addLineGeometry(docs, color: UIColor(LensTheme.muted), opacity: 0.32)
+        addLineGeometry(normal, color: UIColor(LensTheme.cyan), opacity: 0.58)
+        addLineGeometry(entry, color: UIColor(LensTheme.mint), opacity: 0.96)
+        addLineGeometry(dead, color: UIColor(LensTheme.coral), opacity: 0.92)
+        addLineGeometry(docs, color: UIColor(LensTheme.muted), opacity: 0.54)
     }
 
     private func appendRing(for tower: Tower, to vertices: inout [SCNVector3]) {
@@ -468,12 +469,12 @@ final class GraphSceneController: NSObject, ObservableObject {
     }
 
     private func addRoleLabels(_ towers: [Tower]) {
-        for tower in towers.filter({ $0.isEntry || $0.isDead }).prefix(80) {
+        for tower in towers.filter({ $0.isEntry || $0.isDead }).prefix(24) {
             let value = tower.isDead ? "DEAD" : "ENTRY"
             let color = tower.isDead ? UIColor(LensTheme.coral) : UIColor(LensTheme.mint)
-            let text = SCNText(string: value, extrusionDepth: 0.03)
+            let text = SCNText(string: value, extrusionDepth: 0)
             text.font = UIFont.monospacedSystemFont(ofSize: 1.25, weight: .bold)
-            text.flatness = 0.4
+            text.flatness = 0.7
             text.firstMaterial?.diffuse.contents = color
             text.firstMaterial?.emission.contents = color
             text.firstMaterial?.lightingModel = .constant
@@ -492,6 +493,7 @@ final class GraphSceneController: NSObject, ObservableObject {
         let span = nodes.map { simd_length($0.position - center) }.max() ?? 20
         cameraNode.position = SCNVector3(center.x, center.y + span * 0.18, center.z + max(span * 2.1, 28))
         cameraNode.look(at: SCNVector3(center.x, center.y, center.z))
+        configureDepth(for: span)
     }
 
     private func frameTowers(_ snapshot: TowerSnapshot) {
@@ -503,8 +505,9 @@ final class GraphSceneController: NSObject, ObservableObject {
         let maxHeight = snapshot.towers.map { tower in
             tower.segments.reduce(Float(0)) { $0 + $1.height + TowerLayout.segmentGap }
         }.max() ?? 10
-        cameraNode.position = SCNVector3(cx + span * 0.38, max(38, maxHeight * 0.72, span * 0.58), cz + span * 0.76)
+        cameraNode.position = SCNVector3(cx + span * 0.46, max(42, maxHeight * 0.80, span * 0.70), cz + span)
         cameraNode.look(at: SCNVector3(cx, min(maxHeight * 0.18, 18), cz))
+        configureDepth(for: max(span, maxHeight))
     }
 
     func startIdleRotation() {
@@ -534,11 +537,14 @@ final class GraphSceneController: NSObject, ObservableObject {
         let element = SCNGeometryElement(indices: indices, primitiveType: .line)
         let geometry = SCNGeometry(sources: [source], elements: [element])
         let material = SCNMaterial()
-        material.diffuse.contents = color.withAlphaComponent(opacity)
-        material.emission.contents = color.withAlphaComponent(opacity * 0.72)
+        let opaqueColor = color.withAlphaComponent(1)
+        material.diffuse.contents = opaqueColor
+        material.emission.contents = opaqueColor
         material.lightingModel = .constant
         material.transparency = opacity
         material.blendMode = .add
+        material.readsFromDepthBuffer = true
+        material.writesToDepthBuffer = false
         geometry.materials = [material]
         root.addChildNode(SCNNode(geometry: geometry))
     }
@@ -548,23 +554,34 @@ final class GraphSceneController: NSObject, ObservableObject {
         if let cached = materialCache[key] { return cached }
         let color = uiColor(rgb)
         let material = SCNMaterial()
-        material.diffuse.contents = color
-        material.emission.contents = color.withAlphaComponent(0.34)
-        material.lightingModel = .physicallyBased
-        material.metalness.contents = 0.18
-        material.roughness.contents = 0.48
+        material.diffuse.contents = boosted(color)
+        material.emission.contents = boosted(color)
+        material.lightingModel = .constant
+        material.readsFromDepthBuffer = true
+        material.writesToDepthBuffer = true
         materialCache[key] = material
         return material
     }
 
-    private func addLight(color: UIColor, position: SCNVector3, intensity: CGFloat) {
-        let node = SCNNode()
-        node.light = SCNLight()
-        node.light?.type = .omni
-        node.light?.color = color
-        node.light?.intensity = intensity
-        node.position = position
-        lights.addChildNode(node)
+    private func configureDepth(for span: Float) {
+        let safeSpan = max(span, 20)
+        scene.fogStartDistance = CGFloat(max(220, safeSpan * 2.6))
+        scene.fogEndDistance = CGFloat(max(700, safeSpan * 5.2))
+        cameraNode.camera?.zFar = Double(max(1_600, safeSpan * 8))
+    }
+
+    private func boosted(_ color: UIColor) -> UIColor {
+        var red: CGFloat = 0
+        var green: CGFloat = 0
+        var blue: CGFloat = 0
+        var alpha: CGFloat = 0
+        guard color.getRed(&red, green: &green, blue: &blue, alpha: &alpha) else { return color }
+        return UIColor(
+            red: min(1, red * 1.16 + 0.035),
+            green: min(1, green * 1.16 + 0.035),
+            blue: min(1, blue * 1.16 + 0.035),
+            alpha: alpha
+        )
     }
 
     private func uiColor(_ rgb: SIMD3<Float>) -> UIColor {

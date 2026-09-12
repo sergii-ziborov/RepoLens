@@ -1,8 +1,16 @@
 import SwiftUI
 
 struct RootView: View {
+    private enum AppTab: Hashable {
+        case library
+        case map
+        case insights
+        case settings
+    }
+
     @Environment(AppModel.self) private var model
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @State private var selectedTab: AppTab = .library
 
     var body: some View {
         Group {
@@ -23,26 +31,32 @@ struct RootView: View {
                         .navigationTitle("Inspector")
                 }
             } else {
-                TabView {
+                TabView(selection: $selectedTab) {
                     NavigationStack {
-                        LibraryView()
+                        LibraryView {
+                            selectedTab = .map
+                        }
                     }
                     .tabItem { Label("Library", systemImage: "square.stack.3d.up") }
+                    .tag(AppTab.library)
 
                     NavigationStack {
                         GraphWorkspaceView()
                     }
                     .tabItem { Label("Map", systemImage: "circle.dashed.inset.filled") }
+                    .tag(AppTab.map)
 
                     NavigationStack {
                         InsightsView()
                     }
                     .tabItem { Label("Insights", systemImage: "point.3.connected.trianglepath.dotted") }
+                    .tag(AppTab.insights)
 
                     NavigationStack {
                         SettingsView()
                     }
                     .tabItem { Label("Settings", systemImage: "gearshape") }
+                    .tag(AppTab.settings)
                 }
             }
         }

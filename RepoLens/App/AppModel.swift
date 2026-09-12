@@ -21,6 +21,7 @@ final class AppModel {
     var progress: Double?
     var errorMessage: String?
     var isWorking = false
+    var isLayingOut = false
     var showAddRepo = false
     var showInspector = true
     var tokenDraft: String = KeychainTokenStore.load() ?? ""
@@ -47,11 +48,16 @@ final class AppModel {
     func bootstrap() {
         items = store.loadCatalog()
         seedWeavatrixFamily()
-        if !items.contains(where: { $0.origin == .sample }) {
-            let sample = SampleGraph.libraryItem()
+        let sample = SampleGraph.libraryItem()
+        if let index = items.firstIndex(where: { $0.origin == .sample }) {
+            var refreshed = sample
+            refreshed.addedAt = items[index].addedAt
+            refreshed.lastOpenedAt = items[index].lastOpenedAt
+            items[index] = refreshed
+        } else {
             items.insert(sample, at: 0)
-            try? store.saveGraph(SampleGraph.make(), for: sample.id)
         }
+        try? store.saveGraph(SampleGraph.make(), for: sample.id)
         try? store.saveCatalog(items)
         sceneController.onSelect = { [weak self] id in
             Task { @MainActor in
@@ -96,12 +102,16 @@ final class AppModel {
     }
 
     func relayout() {
-        guard let graph else { return }
+        guard let graph else {
+            isLayingOut = false
+            return
+        }
         layoutGeneration += 1
         let generation = layoutGeneration
         layoutTask?.cancel()
         let colorMode = colorMode
         let selectedNodeID = selectedNodeID
+        isLayingOut = true
         switch visualization {
         case .graph:
             let layer = layer
@@ -117,6 +127,7 @@ final class AppModel {
                 guard !Task.isCancelled, let self, generation == self.layoutGeneration else { return }
                 self.layout = snapshot
                 self.sceneController.applyGraph(snapshot, selectedID: selectedNodeID)
+                self.isLayingOut = false
             }
         case .towers:
             layoutTask = Task { [weak self] in
@@ -126,6 +137,7 @@ final class AppModel {
                 guard !Task.isCancelled, let self, generation == self.layoutGeneration else { return }
                 self.towerSnapshot = snapshot
                 self.sceneController.applyTowers(snapshot, selectedID: selectedNodeID)
+                self.isLayingOut = false
             }
         }
     }
