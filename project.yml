@@ -34,22 +34,13 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.sergiiziborov.repolens
+        # Keep the executable/module name stable so this remains an in-place update.
         PRODUCT_NAME: RepoLens
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         CODE_SIGN_ENTITLEMENTS: RepoLens/RepoLens.entitlements
-        GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: RepoLens
-        INFOPLIST_KEY_CFBundleDevelopmentRegion: en
-        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
-        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.developer-tools
-        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
-        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
-        INFOPLIST_KEY_UILaunchScreen_Generation: YES
-        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
-        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
-        INFOPLIST_KEY_NSHumanReadableCopyright: "© 2026 Serhii Ziborov. All rights reserved."
-        INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace: NO
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: RepoLens/Info.plist
     scheme:
       testTargets:
         - RepoLensTests

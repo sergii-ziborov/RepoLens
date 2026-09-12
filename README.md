@@ -1,8 +1,8 @@
-# RepoLens
+# Weavatrix for iPhone and iPad
 
 Native iPhone and iPad app for seeing the graph of a Git repository.
 
-Clone a public or private repo onto the device, import a zip of your own tree, or open a `graph.json` written by [Weavatrix](https://weavatrix.com). RepoLens walks the files on-device, builds a typed evidence graph (files, packages, symbols, imports, calls, endpoints), and draws it as a 3D lens you can orbit, search, and inspect.
+Clone a public or private repo onto the device, import a zip of your own tree, or open a `graph.json` written by [Weavatrix Online](https://app.weavatrix.com). Weavatrix walks the files on-device, builds a typed evidence graph (files, packages, symbols, imports, calls, endpoints), and draws it as a 3D architecture map you can orbit, search, and inspect.
 
 There is no analysis server. Source never leaves the device unless you choose to clone from a Git host.
 
@@ -10,7 +10,7 @@ There is no analysis server. Source never leaves the device unless you choose to
 
 **Price:** $3.99 one-time on the App Store, no subscription. This repository is public for review; it is **not** MIT and not free to ship as your own product. See [LICENSE](LICENSE).
 
-Source: [github.com/sergii-ziborov/RepoLens](https://github.com/sergii-ziborov/RepoLens).
+Source: [github.com/sergii-ziborov/RepoLens](https://github.com/sergii-ziborov/RepoLens) (legacy repository name).
 
 ## What it does
 
@@ -21,7 +21,7 @@ Source: [github.com/sergii-ziborov/RepoLens](https://github.com/sergii-ziborov/R
 - **Inspect** a node, its neighborhood, and a source snippet when the clone is still on disk.
 - **Insights** for god nodes, communities, modules, languages, and endpoints.
 
-The on-device builder is a practical Swift extraction of the Weavatrix graph *shape*. It is not a re-bundle of `weavatrix-rust`. Desktop Weavatrix remains the lossless engine; RepoLens is the mobile lens, and it can display a graph that Weavatrix already built.
+The on-device builder is a practical Swift extraction of the Weavatrix graph *shape*. It is not a re-bundle of `weavatrix-rust`. Desktop Weavatrix remains the lossless engine; this app is its mobile map, and it can display a graph that Weavatrix already built.
 
 ## Requirements
 
@@ -65,4 +65,4 @@ Analysis is local. Network is used only when you search GitHub or download a rep
 
 ## License
 
-[RepoLens Proprietary License](LICENSE) — source-available, not open source. Third-party notices are in [NOTICE](NOTICE).
+[Weavatrix Proprietary License](LICENSE) — source-available, not open source. Third-party notices are in [NOTICE](NOTICE).

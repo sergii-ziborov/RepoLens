@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct RepoLensApp: App {
+struct WeavatrixApp: App {
     @State private var model = AppModel()
 
     var body: some Scene {

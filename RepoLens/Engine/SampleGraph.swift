@@ -11,7 +11,7 @@ enum SampleGraph {
                 source: """
                 # Orbits
 
-                A tiny order service used as the RepoLens sample graph.
+                A tiny order service used as the Weavatrix sample graph.
 
                 ## Layout
                 cmd, internal, web
@@ -113,7 +113,7 @@ enum SampleGraph {
         return LibraryItem(
             id: itemID,
             name: "orbits-sample",
-            owner: "RepoLens",
+            owner: "Weavatrix",
             host: "local",
             remoteURL: nil,
             defaultBranch: nil,
@@ -126,7 +126,7 @@ enum SampleGraph {
             fileCount: graph.stats.fileCount,
             buildMilliseconds: graph.stats.buildMilliseconds,
             revision: "sample",
-            notes: "Bundled tour graph so the 3D lens is never empty on first launch."
+            notes: "Bundled tour graph so the 3D map is never empty on first launch."
         )
     }
 }

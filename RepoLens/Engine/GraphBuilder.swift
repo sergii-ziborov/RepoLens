@@ -73,7 +73,16 @@ enum GraphBuilder {
         for file in files {
             let extraction = SourceExtractor.extract(path: file.relativePath, source: file.source, language: file.language)
             extractions[file.relativePath] = extraction
-            for symbol in extraction.symbols + extraction.headings {
+            let totalLines = max(1, file.source.split(separator: "\n", omittingEmptySubsequences: false).count)
+            let extractedSymbols = (extraction.symbols + extraction.headings).enumerated().sorted {
+                $0.element.line == $1.element.line ? $0.offset < $1.offset : $0.element.line < $1.element.line
+            }
+            for (index, item) in extractedSymbols.enumerated() {
+                let symbol = item.element
+                let nextLine = extractedSymbols.dropFirst(index + 1)
+                    .first(where: { $0.element.line > symbol.line })?.element.line
+                    ?? totalLines + 1
+                let symbolLines = max(1, nextLine - symbol.line)
                 let id = symbolID(file: file.relativePath, name: symbol.name, line: symbol.line)
                 add(
                     GraphNode(
@@ -83,7 +92,7 @@ enum GraphBuilder {
                         language: file.language == .unknown ? nil : file.language.rawValue,
                         sourceFile: file.relativePath,
                         sourceLocation: "L\(symbol.line)",
-                        lineCount: 3
+                        lineCount: symbolLines
                     )
                 )
                 edges.append(GraphEdge(source: file.relativePath, target: id, relation: .contains))

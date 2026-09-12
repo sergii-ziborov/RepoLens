@@ -141,7 +141,7 @@ enum GitHostClient {
         var request = URLRequest(url: url)
         request.timeoutInterval = 120
         if gitlab {
-            request.setValue("RepoLens/1.0", forHTTPHeaderField: "User-Agent")
+            request.setValue("Weavatrix-Mobile/1.0", forHTTPHeaderField: "User-Agent")
             if let token, !token.isEmpty {
                 request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
             }
@@ -157,7 +157,7 @@ enum GitHostClient {
     private static func getJSON(_ url: URL, token: String?, gitlab: Bool = false) async throws -> [String: Any] {
         var request = URLRequest(url: url)
         if gitlab {
-            request.setValue("RepoLens/1.0", forHTTPHeaderField: "User-Agent")
+            request.setValue("Weavatrix-Mobile/1.0", forHTTPHeaderField: "User-Agent")
             if let token, !token.isEmpty {
                 request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
             }
@@ -172,7 +172,7 @@ enum GitHostClient {
 
     private static func applyGitHubHeaders(_ request: inout URLRequest, token: String?) {
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-        request.setValue("RepoLens/1.0", forHTTPHeaderField: "User-Agent")
+        request.setValue("Weavatrix-Mobile/1.0", forHTTPHeaderField: "User-Agent")
         if let token, !token.isEmpty {
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         }

@@ -52,7 +52,7 @@ struct LibraryView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(LensTheme.void)
-        .navigationTitle("RepoLens")
+        .navigationTitle("Weavatrix")
         .searchable(text: $model.search, prompt: "Name, owner, host")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {

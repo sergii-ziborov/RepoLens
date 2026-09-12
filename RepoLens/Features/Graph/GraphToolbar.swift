@@ -39,7 +39,7 @@ struct GraphToolbar: View {
 
             Spacer()
 
-            if model.layout?.truncated == true {
+            if model.layout?.truncated == true || model.towerSnapshot?.truncated == true {
                 GlowBadge(text: "Top files", tint: LensTheme.gold)
             }
         }

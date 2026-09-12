@@ -29,14 +29,14 @@ struct SettingsView: View {
             Section("Product") {
                 LabeledContent("Version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")
                 LabeledContent("License", value: "Source-available, not MIT")
-                Link("Weavatrix", destination: URL(string: "https://weavatrix.com")!)
-                Text("RepoLens builds a Weavatrix-shaped evidence graph on iPhone and iPad, and can open graph.json files exported from Weavatrix. Weavatrix itself is a separate MIT-licensed engine and is not bundled here.")
+                Link("Weavatrix Online", destination: URL(string: "https://app.weavatrix.com")!)
+                Text("Weavatrix for iPhone and iPad is the private, on-device map in the Weavatrix product family. It can open graph.json files exported by Weavatrix Online and the desktop engine.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
 
             Section("Legal") {
-                Text("RepoLens is proprietary software. The public repository is for review and evaluation. A $3.99 App Store purchase licenses the application, not the source.")
+                Text("Weavatrix for iPhone and iPad is proprietary software. The public source repository is available for review and evaluation; an application license does not license the source.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

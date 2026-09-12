@@ -9,9 +9,9 @@ struct GraphSceneView: UIViewRepresentable {
         view.scene = controller.scene
         view.backgroundColor = UIColor(LensTheme.void)
         view.allowsCameraControl = true
-        view.antialiasingMode = .multisampling4X
-        view.preferredFramesPerSecond = 60
-        view.isPlaying = true
+        view.antialiasingMode = .multisampling2X
+        view.preferredFramesPerSecond = ProcessInfo.processInfo.isLowPowerModeEnabled ? 30 : 60
+        view.isPlaying = controller.rendersContinuously
         view.autoenablesDefaultLighting = false
         view.pointOfView = controller.cameraNode
         view.defaultCameraController.interactionMode = .orbitTurntable
@@ -36,6 +36,7 @@ struct GraphSceneView: UIViewRepresentable {
     func updateUIView(_ uiView: SCNView, context: Context) {
         uiView.scene = controller.scene
         uiView.pointOfView = controller.cameraNode
+        uiView.isPlaying = controller.rendersContinuously
     }
 
     func makeCoordinator() -> Coordinator {

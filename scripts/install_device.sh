@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Builds a signed RepoLens and installs it on the connected iPhone or iPad.
+# Builds signed Weavatrix and installs it on the connected iPhone or iPad.
 #
 # Requires a device that is plugged in, unlocked, and has trusted this Mac.
 
@@ -60,4 +60,4 @@ xcrun devicectl device process launch \
   --device "$DEVICE_ID" \
   com.sergiiziborov.repolens
 
-echo "RepoLens is on the device, built $CONFIGURATION."
+echo "Weavatrix is on the device, built $CONFIGURATION."

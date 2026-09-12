@@ -68,7 +68,7 @@ struct GraphWorkspaceView: View {
                 .padding(.top, 8)
             }
         }
-        .navigationTitle(model.selectedItem?.name ?? "Lens")
+        .navigationTitle(model.selectedItem?.name ?? "Weavatrix Map")
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $query, placement: .toolbar, prompt: "Find a file or symbol")
         .toolbar {

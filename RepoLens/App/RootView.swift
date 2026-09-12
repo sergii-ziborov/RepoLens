@@ -32,7 +32,7 @@ struct RootView: View {
                     NavigationStack {
                         GraphWorkspaceView()
                     }
-                    .tabItem { Label("Lens", systemImage: "circle.dashed.inset.filled") }
+                    .tabItem { Label("Map", systemImage: "circle.dashed.inset.filled") }
 
                     NavigationStack {
                         InsightsView()
@@ -50,7 +50,7 @@ struct RootView: View {
         .sheet(isPresented: Bindable(model).showAddRepo) {
             AddRepoView()
         }
-        .alert("RepoLens", isPresented: Binding(
+        .alert("Weavatrix", isPresented: Binding(
             get: { model.errorMessage != nil },
             set: { if !$0 { model.errorMessage = nil } }
         )) {

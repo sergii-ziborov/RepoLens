@@ -27,6 +27,8 @@ final class AppModel {
 
     let store = LibraryStore()
     let sceneController = GraphSceneController()
+    @ObservationIgnored private var layoutTask: Task<Void, Never>?
+    @ObservationIgnored private var layoutGeneration = 0
 
     var selectedItem: LibraryItem? {
         items.first(where: { $0.id == selectedID })
@@ -63,7 +65,6 @@ final class AppModel {
         } else if let first = items.first {
             open(first.id)
         }
-        Task { await cloneWeavatrixCoreIfNeeded() }
     }
 
     func open(_ id: UUID) {
@@ -96,20 +97,36 @@ final class AppModel {
 
     func relayout() {
         guard let graph else { return }
+        layoutGeneration += 1
+        let generation = layoutGeneration
+        layoutTask?.cancel()
+        let colorMode = colorMode
+        let selectedNodeID = selectedNodeID
         switch visualization {
         case .graph:
-            let snapshot = ForceLayout.layout(
-                graph: graph,
-                layer: layer,
-                colorMode: colorMode,
-                selectedID: selectedNodeID
-            )
-            layout = snapshot
-            sceneController.applyGraph(snapshot, selectedID: selectedNodeID)
+            let layer = layer
+            layoutTask = Task { [weak self] in
+                let snapshot = await Task.detached(priority: .userInitiated) {
+                    ForceLayout.layout(
+                        graph: graph,
+                        layer: layer,
+                        colorMode: colorMode,
+                        selectedID: selectedNodeID
+                    )
+                }.value
+                guard !Task.isCancelled, let self, generation == self.layoutGeneration else { return }
+                self.layout = snapshot
+                self.sceneController.applyGraph(snapshot, selectedID: selectedNodeID)
+            }
         case .towers:
-            let snapshot = TowerLayout.layout(graph: graph, colorMode: colorMode)
-            towerSnapshot = snapshot
-            sceneController.applyTowers(snapshot, selectedID: selectedNodeID)
+            layoutTask = Task { [weak self] in
+                let snapshot = await Task.detached(priority: .userInitiated) {
+                    TowerLayout.layout(graph: graph, colorMode: colorMode)
+                }.value
+                guard !Task.isCancelled, let self, generation == self.layoutGeneration else { return }
+                self.towerSnapshot = snapshot
+                self.sceneController.applyTowers(snapshot, selectedID: selectedNodeID)
+            }
         }
     }
 
