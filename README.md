@@ -1,5 +1,7 @@
 # Weavatrix for iPhone and iPad
 
+<img src="https://weavatrix.com/assets/weavatrix-mark.png" alt="Weavatrix" width="64" height="64">
+
 Native iPhone and iPad app for seeing the graph of a Git repository.
 
 Clone a public or private repo onto the device, import a zip of your own tree, or open a `graph.json` written by [Weavatrix Online](https://app.weavatrix.com). Weavatrix walks the files on-device, builds a typed evidence graph (files, packages, symbols, imports, calls, endpoints), and draws it as a 3D architecture map you can orbit, search, and inspect.
