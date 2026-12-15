@@ -10,7 +10,7 @@ There is no analysis server. Source never leaves the device unless you choose to
 
 > See the graph. Keep the source.
 
-**Price:** $3.99 one-time on the App Store, no subscription. This repository is public for review; it is **not** MIT and not free to ship as your own product. See [LICENSE](LICENSE).
+**Price:** Free. The source is available under the [MIT License](LICENSE).
 
 Source: [github.com/sergii-ziborov/RepoLens](https://github.com/sergii-ziborov/RepoLens) (legacy repository name).
 
@@ -67,4 +67,4 @@ Analysis is local. Network is used only when you search GitHub or download a rep
 
 ## License
 
-[Weavatrix Proprietary License](LICENSE) — source-available, not open source. Third-party notices are in [NOTICE](NOTICE).
+[MIT License](LICENSE). Third-party notices are in [NOTICE](NOTICE).
