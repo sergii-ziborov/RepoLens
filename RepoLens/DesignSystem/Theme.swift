@@ -2,10 +2,11 @@ import SwiftUI
 import UIKit
 
 enum LensTheme {
-    static let void = Color(hex: 0x05060A)
-    static let surface = Color(hex: 0x0E1118)
-    static let elevated = Color(hex: 0x161B26)
-    static let stroke = Color(hex: 0x2A3344)
+    static let void = Color(hex: 0x121310)
+    static let surface = Color(hex: 0x191B16)
+    static let elevated = Color(hex: 0x22261C)
+    static let stroke = Color(hex: 0x393E32)
+    static let accent = Color(hex: 0xDBF882)
     static let cyan = Color(hex: 0x4DE8FF)
     static let magenta = Color(hex: 0xFF4DA6)
     static let gold = Color(hex: 0xFFB000)
@@ -14,8 +15,8 @@ enum LensTheme {
     static let coral = Color(hex: 0xFF7A59)
     static let ice = Color(hex: 0x58A6FF)
     static let lime = Color(hex: 0xB8F566)
-    static let ink = Color.white
-    static let muted = Color.white.opacity(0.62)
+    static let ink = Color(hex: 0xF3F3E9)
+    static let muted = Color(hex: 0xB6BAAD)
 
     static let communityPalette: [Color] = [
         cyan, magenta, gold, mint, violet, coral, ice, lime,
@@ -90,5 +91,44 @@ extension Color {
         var a: CGFloat = 0
         ui.getRed(&r, green: &g, blue: &b, alpha: &a)
         return SIMD3(Float(r), Float(g), Float(b))
+    }
+}
+
+
+struct WeavatrixMark: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var illuminated = false
+
+    var body: some View {
+        Canvas { context, size in
+            let scale = min(size.width, size.height) / 32
+            func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+                CGPoint(x: x * scale, y: y * scale)
+            }
+            let nodes = [point(7, 9), point(16, 16), point(16, 26), point(26, 6)]
+            let graph = Path { path in
+                path.addLines([nodes[0], nodes[1], nodes[3]])
+                path.addLines([nodes[1], nodes[2], point(8, 26), nodes[0]])
+            }
+            context.stroke(graph, with: .color(LensTheme.accent), style: StrokeStyle(
+                lineWidth: 1.5 * scale, lineCap: .round, lineJoin: .round
+            ))
+            for node in nodes {
+                let radius = 2.2 * scale
+                let circle = Path(ellipseIn: CGRect(
+                    x: node.x - radius, y: node.y - radius, width: 2 * radius, height: 2 * radius
+                ))
+                context.fill(circle, with: .color(LensTheme.void))
+                context.stroke(circle, with: .color(LensTheme.accent), lineWidth: 1.4 * scale)
+            }
+        }
+        .frame(width: 27, height: 27)
+        .rotationEffect(.degrees(illuminated || reduceMotion ? 0 : -10))
+        .opacity(illuminated || reduceMotion ? 1 : 0.65)
+        .onAppear {
+            guard !reduceMotion else { return }
+            withAnimation(.easeOut(duration: 0.45)) { illuminated = true }
+        }
+        .accessibilityHidden(true)
     }
 }

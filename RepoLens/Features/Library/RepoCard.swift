@@ -29,12 +29,12 @@ struct RepoCard: View {
         }
         .padding(14)
         .background(
-            selected ? LensTheme.cyan.opacity(0.10) : LensTheme.elevated,
+            selected ? LensTheme.accent.opacity(0.10) : LensTheme.elevated,
             in: RoundedRectangle(cornerRadius: 18, style: .continuous)
         )
         .overlay {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .stroke(selected ? LensTheme.cyan.opacity(0.7) : LensTheme.stroke.opacity(0.7), lineWidth: 1)
+                .stroke(selected ? LensTheme.accent.opacity(0.7) : LensTheme.stroke.opacity(0.7), lineWidth: 1)
         }
     }
 
@@ -50,7 +50,7 @@ struct RepoCard: View {
 
     private var originTint: Color {
         switch item.origin {
-        case .git: LensTheme.cyan
+        case .git: LensTheme.accent
         case .zip: LensTheme.gold
         case .graphFile: LensTheme.violet
         case .sample: LensTheme.magenta

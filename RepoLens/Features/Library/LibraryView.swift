@@ -60,8 +60,18 @@ struct LibraryView: View {
         .scrollContentBackground(.hidden)
         .background(LensTheme.void)
         .navigationTitle("Weavatrix")
+        .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $model.search, prompt: "Name, owner, host")
         .toolbar {
+            ToolbarItem(placement: .principal) {
+                HStack(spacing: 7) {
+                    WeavatrixMark()
+                    Text("Weavatrix")
+                        .font(.system(.headline, design: .default, weight: .semibold))
+                        .foregroundStyle(LensTheme.ink)
+                }
+                .accessibilityAddTraits(.isHeader)
+            }
             ToolbarItem(placement: .primaryAction) {
                 Button {
                     model.showAddRepo = true

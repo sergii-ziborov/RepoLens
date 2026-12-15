@@ -35,7 +35,7 @@ struct AddRepoView: View {
                                     .frame(maxWidth: .infinity)
                             }
                             .buttonStyle(.borderedProminent)
-                            .tint(LensTheme.cyan)
+                            .tint(LensTheme.accent)
                             .disabled(urlText.trimmingCharacters(in: .whitespaces).isEmpty || model.isWorking)
                         }
                     }

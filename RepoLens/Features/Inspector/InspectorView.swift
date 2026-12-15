@@ -81,7 +81,7 @@ struct InspectorView: View {
                 if let file = node.sourceFile {
                     Text(file)
                         .font(.caption)
-                        .foregroundStyle(LensTheme.cyan)
+                        .foregroundStyle(LensTheme.accent)
                 }
             }
         }
@@ -106,7 +106,7 @@ struct InspectorView: View {
                             HStack {
                                 Text(edge.relation.title)
                                     .font(.caption2)
-                                    .foregroundStyle(LensTheme.cyan)
+                                    .foregroundStyle(LensTheme.accent)
                                     .frame(width: 72, alignment: .leading)
                                 Text(model.graph?.node(otherID)?.label ?? otherID)
                                     .font(.subheadline)

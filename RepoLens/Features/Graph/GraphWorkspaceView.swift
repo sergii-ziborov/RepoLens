@@ -58,7 +58,7 @@ struct GraphWorkspaceView: View {
                                 Spacer()
                                 Text("Inspect")
                                     .font(.caption.weight(.semibold))
-                                    .foregroundStyle(LensTheme.cyan)
+                                    .foregroundStyle(LensTheme.accent)
                             }
                             .padding(12)
                             .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))

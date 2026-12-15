@@ -24,7 +24,7 @@ struct LensCard<Content: View>: View {
 struct StatChip: View {
     let title: String
     let value: String
-    var tint: Color = LensTheme.cyan
+    var tint: Color = LensTheme.accent
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -44,7 +44,7 @@ struct StatChip: View {
 
 struct GlowBadge: View {
     let text: String
-    var tint: Color = LensTheme.cyan
+    var tint: Color = LensTheme.accent
 
     var body: some View {
         Text(text)
@@ -68,8 +68,8 @@ struct EmptyStateView: View {
         VStack(spacing: 16) {
             Image(systemName: systemImage)
                 .font(.system(size: 44, weight: .light))
-                .foregroundStyle(LensTheme.cyan)
-                .shadow(color: LensTheme.cyan.opacity(0.45), radius: 18)
+                .foregroundStyle(LensTheme.accent)
+                .shadow(color: LensTheme.accent.opacity(0.45), radius: 18)
             Text(title)
                 .font(.title3.weight(.semibold))
             Text(subtitle)
@@ -80,7 +80,7 @@ struct EmptyStateView: View {
             if let actionTitle, let action {
                 Button(actionTitle, action: action)
                     .buttonStyle(.borderedProminent)
-                    .tint(LensTheme.cyan)
+                    .tint(LensTheme.accent)
             }
         }
         .padding(28)

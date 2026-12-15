@@ -9,7 +9,7 @@ struct WeavatrixApp: App {
             RootView()
                 .environment(model)
                 .preferredColorScheme(.dark)
-                .tint(LensTheme.cyan)
+                .tint(LensTheme.accent)
                 .onAppear { model.bootstrap() }
         }
     }
