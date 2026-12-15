@@ -8,10 +8,15 @@ struct RemoteRepo: Identifiable, Hashable, Sendable {
     var description: String?
     var language: String?
     var stars: Int?
+    var forks: Int?
     var defaultBranch: String
     var cloneURL: String
     var webURL: String
     var isPrivate: Bool
+    var updatedAt: Date? = nil
+    var topics: [String] = []
+    var license: String? = nil
+    var avatarURL: String? = nil
 }
 
 enum GitURLParseError: LocalizedError, Equatable {
@@ -34,6 +39,7 @@ struct ParsedGitURL: Equatable, Sendable {
     var name: String
     var branch: String?
     var kind: HostKind
+    var archiveURL: URL? = nil
 
     enum HostKind: String, Sendable {
         case github
@@ -65,11 +71,11 @@ enum GitURLParser {
         }
 
         if value.hasSuffix(".zip") || value.contains("/zipball/") || value.contains("/archive/") {
-            if let url = URL(string: value), let host = url.host {
+            if let url = URL(string: value), url.scheme == "https", let host = url.host, url.user == nil, url.password == nil {
                 let parts = url.path.split(separator: "/").map(String.init).filter { !$0.isEmpty }
                 let owner = parts.first ?? "import"
                 let last = parts.last?.replacingOccurrences(of: ".zip", with: "") ?? "repo"
-                return ParsedGitURL(host: host, owner: owner, name: last, branch: nil, kind: .zip)
+                return ParsedGitURL(host: host, owner: owner, name: last, branch: nil, kind: .zip, archiveURL: url)
             }
         }
 
@@ -86,7 +92,8 @@ enum GitURLParser {
             value.removeLast(4)
         }
 
-        guard let url = URL(string: value), let host = url.host else {
+        guard let url = URL(string: value), url.scheme == "https", let host = url.host,
+              url.user == nil, url.password == nil, url.port == nil else {
             throw GitURLParseError.unsupported(raw)
         }
 
@@ -117,5 +124,32 @@ enum GitURLParser {
         }
 
         return ParsedGitURL(host: host.replacingOccurrences(of: "www.", with: ""), owner: owner, name: name, branch: branch, kind: kind)
+    }
+}
+
+extension RemoteRepo {
+    /// Compact star count, independent of the device locale: 999, 1.2k, 108k, 1.5M.
+    static func formatCount(_ value: Int) -> String {
+        let value = max(value, 0)
+        if value < 1_000 { return "\(value)" }
+        if value >= 999_500 {
+            return compact(Double(value) / 1_000_000, suffix: "M")
+        }
+        return compact(Double(value) / 1_000, suffix: "k")
+    }
+
+    var starText: String? {
+        stars.map(Self.formatCount)
+    }
+
+    private static func compact(_ scaled: Double, suffix: String) -> String {
+        if scaled >= 10 {
+            return "\(Int(scaled.rounded(.toNearestOrAwayFromZero)))\(suffix)"
+        }
+        let tenths = Int((scaled * 10).rounded(.toNearestOrAwayFromZero))
+        let whole = tenths / 10
+        let fraction = tenths % 10
+        if whole >= 10 || fraction == 0 { return "\(whole)\(suffix)" }
+        return "\(whole).\(fraction)\(suffix)"
     }
 }

@@ -89,7 +89,9 @@ final class AnalyticsTests: XCTestCase {
             communities: [],
             modules: [],
             endpoints: [],
-            truncatedToTopFiles: nil
+            truncatedToTopFiles: nil,
+            health: nil,
+            architecture: nil
         )
     }
 }

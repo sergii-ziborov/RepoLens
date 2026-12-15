@@ -11,7 +11,7 @@ struct GraphWorkspaceView: View {
             LensTheme.void.ignoresSafeArea()
             if model.graph == nil {
                 EmptyStateView(
-                    systemImage: "circle.dashed.inset.filled",
+                    systemImage: "map",
                     title: "No graph open",
                     subtitle: "Open a repository from the library, or add one to build a lens.",
                     actionTitle: "Add repository"

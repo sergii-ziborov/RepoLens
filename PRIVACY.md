@@ -16,11 +16,13 @@ Deleting a library item deletes its local clone and graph. Uninstalling the app 
 
 RepoLens talks to the network only when you ask it to:
 
+- Sign in to GitHub and list repositories on that account.
 - Search public GitHub repositories.
-- Download a repository archive from GitHub, GitLab, Bitbucket, Codeberg, or a URL you paste.
-- Open the Weavatrix website from Settings.
+- Clone Git repositories over HTTPS from GitHub, GitLab, Bitbucket, Codeberg, or another HTTPS Git host. A direct ZIP URL downloads an archive.
 
-If you save a token, it is sent only as an `Authorization` header to the Git host you are cloning or searching. It is never sent to a RepoLens backend — there isn’t one.
+Analysis does not use the network. The Weavatrix engine is linked into the app and reads only the files stored on the device.
+
+GitHub credentials are stored in Keychain and used for GitHub API and Git HTTPS requests. The app keeps the local checkout, commit and graph in its own storage.
 
 ## Analytics and tracking
 

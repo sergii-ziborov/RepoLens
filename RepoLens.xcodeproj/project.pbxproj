@@ -12,11 +12,13 @@
 		0611F2D75DF3B5A769965A40 /* GraphBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B150E830BCAEABC183967C0 /* GraphBuilder.swift */; };
 		0A28725D138A0A5503E03103 /* Extractors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F9F2F5E5C8F701B78061589 /* Extractors.swift */; };
 		12AB66AE8B515A5F41BEAD2D /* RemoteRepo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 658B62E9F3B290EA9B1B3DA5 /* RemoteRepo.swift */; };
+		15962F9BB8D5448DDB26F0E1 /* WeavatrixDevice.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2B4420175C1C845BA2BBC3A /* WeavatrixDevice.swift */; };
 		163A559F1EE4FF8467F0EFB0 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8102D4FD696A1C4E99481DFD /* RootView.swift */; };
 		1D2FBE2C98C3AFA4520B41D3 /* GraphJSONTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA4A446ABD1C48380019F594 /* GraphJSONTests.swift */; };
+		2012880FB99BD561ECF10678 /* LibrarySearchChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9ACDD410FCA175A55B3C586 /* LibrarySearchChrome.swift */; };
 		2ACB8ABE6E3300726FEDC1DB /* GraphJSON.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7429E193BCF90B9DE59A07D /* GraphJSON.swift */; };
-		3502C64AF43ED60E17485352 /* WeavatrixCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27D937864EE246F066B1488F /* WeavatrixCatalog.swift */; };
 		40262DA50D8B798806744405 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D34FFCC77D80CE5D643D398E /* SettingsView.swift */; };
+		40F4923D4CCA016474A81E5E /* GitHubAccount.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABC9A84B6D976ABEDAB39F4 /* GitHubAccount.swift */; };
 		45C8CDC9FBEF0F445B5174B2 /* RepoCloner.swift in Sources */ = {isa = PBXBuildFile; fileRef = A23D32CFFC1924B88D47897E /* RepoCloner.swift */; };
 		4F62E2633E68D8190C655C0C /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB6FC870059F6F9EF8D4A8CC /* Components.swift */; };
 		4FC05191171E6AF532827299 /* GraphBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98F7FE44B63C6CA01CF5EDAB /* GraphBuilderTests.swift */; };
@@ -27,6 +29,8 @@
 		6E721A7822441864B29F7321 /* RepoGraph.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E4B85E05A2D8A67592DF8CB /* RepoGraph.swift */; };
 		702096C7A04EC5D6BB28967B /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CF510906A92868CBB20F3EC /* LibraryView.swift */; };
 		71899199C3894CDD272BBA05 /* InspectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AF4AD692E2A7904C8BAC7EF /* InspectorView.swift */; };
+		7475A82B2E73613BA80E2E18 /* PublicRepoRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98D47FAE85489333CE2D0BEF /* PublicRepoRow.swift */; };
+		75544468434C42DD77D1F1EC /* GitHubSignInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EE073801CD455E4E7BAE6C7 /* GitHubSignInView.swift */; };
 		7611BA1FC1A3A1F070CE0C92 /* AnalyticsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04D96B7F4EBD3B48D7322927 /* AnalyticsTests.swift */; };
 		76E65FB7BE693585C3ECF304 /* GraphAnalytics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B31501255BE01BFF9CAA799 /* GraphAnalytics.swift */; };
 		7B35174A1CB41FC6827A15ED /* RepoLensUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 913B978880037B88DF608E76 /* RepoLensUITests.swift */; };
@@ -38,8 +42,10 @@
 		AE8E08E324A0E3ECEA98F1BB /* RepoScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65ED46177FC5A6C289648D39 /* RepoScanner.swift */; };
 		B5EFDA6B91EA5FA13BD9060E /* RepoLensApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 271851A7023437DB940A6030 /* RepoLensApp.swift */; };
 		BCD1B39F99542FF480E885A2 /* GraphSceneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B67DC295B7454711CD5C8BB /* GraphSceneView.swift */; };
+		BDFCBD369C665067F8C9158C /* EngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 795A2DEB9377797879BACB87 /* EngineTests.swift */; };
 		C06B39314488B9FCCD0719AB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5769FB86EE3AAAA7E0135298 /* Assets.xcassets */; };
 		D568848924C29C446EA1E12B /* GraphToolbar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 867B38856936F29F3B73D96F /* GraphToolbar.swift */; };
+		D60F6AFDAC86A161E866019B /* GitHubLibraryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FF11CB5B11C91F8171116F4 /* GitHubLibraryTests.swift */; };
 		DC1D629F182C770FC125F600 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = D2C94D9D9E26DBABE09A8041 /* ZIPFoundation */; };
 		DFE515AAEDA88BCB3F870D60 /* SampleGraph.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FF41DA1829866C363024AE8 /* SampleGraph.swift */; };
 		E16B8CDFB066B038A9BA47E4 /* GraphSceneController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27E6E3B55E16176B80A3E7D1 /* GraphSceneController.swift */; };
@@ -48,6 +54,7 @@
 		F0B233BCC498E83CBABA3106 /* RepoCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86DB96D489E64DAF68A1999E /* RepoCard.swift */; };
 		F7A746F7E02D40E6E55B0DC2 /* KeychainTokenStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 124EF778C0F52A46F9746A84 /* KeychainTokenStore.swift */; };
 		FB0EADF487A0BB4F7C44E621 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98001C15E3291DFA49065093 /* AppModel.swift */; };
+		FCD78C9C5760D4243DBAF68C /* RepoSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = B885EC1BF4CBB8492C21C5DF /* RepoSearch.swift */; };
 		FF78A1628FB89114B0597B1A /* LibraryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB8D5CE0D1C254E2E19A4DE7 /* LibraryStore.swift */; };
 /* End PBXBuildFile section */
 
@@ -72,13 +79,14 @@
 		008CEE19928DEE6F67F68C15 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		04D96B7F4EBD3B48D7322927 /* AnalyticsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsTests.swift; sourceTree = "<group>"; };
 		0B150E830BCAEABC183967C0 /* GraphBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GraphBuilder.swift; sourceTree = "<group>"; };
+		0FF11CB5B11C91F8171116F4 /* GitHubLibraryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitHubLibraryTests.swift; sourceTree = "<group>"; };
 		124EF778C0F52A46F9746A84 /* KeychainTokenStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainTokenStore.swift; sourceTree = "<group>"; };
 		271851A7023437DB940A6030 /* RepoLensApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepoLensApp.swift; sourceTree = "<group>"; };
-		27D937864EE246F066B1488F /* WeavatrixCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeavatrixCatalog.swift; sourceTree = "<group>"; };
 		27E6E3B55E16176B80A3E7D1 /* GraphSceneController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GraphSceneController.swift; sourceTree = "<group>"; };
 		29A3485D8A95B7A6E75CFD39 /* Language.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Language.swift; sourceTree = "<group>"; };
 		2FF3918CEE42A59E261C27CC /* RepoLensUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = RepoLensUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		39E10FB63F2B917144F00FB4 /* RepoLens.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = RepoLens.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3EE073801CD455E4E7BAE6C7 /* GitHubSignInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitHubSignInView.swift; sourceTree = "<group>"; };
 		466D261334D458C2D437A83B /* ForceLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForceLayout.swift; sourceTree = "<group>"; };
 		499A827301264BDD86C827E0 /* TowerLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TowerLayout.swift; sourceTree = "<group>"; };
 		5769FB86EE3AAAA7E0135298 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -92,6 +100,7 @@
 		65ED46177FC5A6C289648D39 /* RepoScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepoScanner.swift; sourceTree = "<group>"; };
 		6B46666F4A2D37DDA60387CC /* CrossRepo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrossRepo.swift; sourceTree = "<group>"; };
 		6B67DC295B7454711CD5C8BB /* GraphSceneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GraphSceneView.swift; sourceTree = "<group>"; };
+		795A2DEB9377797879BACB87 /* EngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngineTests.swift; sourceTree = "<group>"; };
 		8102D4FD696A1C4E99481DFD /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		83DC1C7F7F2E63581FF1DA55 /* RepoLensTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = RepoLensTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		867B38856936F29F3B73D96F /* GraphToolbar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GraphToolbar.swift; sourceTree = "<group>"; };
@@ -102,15 +111,20 @@
 		913B978880037B88DF608E76 /* RepoLensUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepoLensUITests.swift; sourceTree = "<group>"; };
 		91D9419D19118FE9B366EEBC /* URLParsingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URLParsingTests.swift; sourceTree = "<group>"; };
 		98001C15E3291DFA49065093 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		98D47FAE85489333CE2D0BEF /* PublicRepoRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PublicRepoRow.swift; sourceTree = "<group>"; };
 		98F7FE44B63C6CA01CF5EDAB /* GraphBuilderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GraphBuilderTests.swift; sourceTree = "<group>"; };
 		9E4B85E05A2D8A67592DF8CB /* RepoGraph.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepoGraph.swift; sourceTree = "<group>"; };
 		A23D32CFFC1924B88D47897E /* RepoCloner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepoCloner.swift; sourceTree = "<group>"; };
 		A68B689497C60897051D576C /* AddRepoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddRepoView.swift; sourceTree = "<group>"; };
+		AABC9A84B6D976ABEDAB39F4 /* GitHubAccount.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitHubAccount.swift; sourceTree = "<group>"; };
 		AB6FC870059F6F9EF8D4A8CC /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
 		B184176F0E3248D4BA349686 /* GraphWorkspaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GraphWorkspaceView.swift; sourceTree = "<group>"; };
+		B885EC1BF4CBB8492C21C5DF /* RepoSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepoSearch.swift; sourceTree = "<group>"; };
+		B9ACDD410FCA175A55B3C586 /* LibrarySearchChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibrarySearchChrome.swift; sourceTree = "<group>"; };
 		CB8D5CE0D1C254E2E19A4DE7 /* LibraryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryStore.swift; sourceTree = "<group>"; };
 		CCF15CE691802D7E2C948B64 /* InsightsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsightsView.swift; sourceTree = "<group>"; };
 		D196615673B811896643AE66 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		D2B4420175C1C845BA2BBC3A /* WeavatrixDevice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeavatrixDevice.swift; sourceTree = "<group>"; };
 		D34FFCC77D80CE5D643D398E /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		E7429E193BCF90B9DE59A07D /* GraphJSON.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GraphJSON.swift; sourceTree = "<group>"; };
 		E94D7BC1B0BCA59A0FBA6F60 /* RepoLens.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = RepoLens.entitlements; sourceTree = "<group>"; };
@@ -133,7 +147,10 @@
 			isa = PBXGroup;
 			children = (
 				A68B689497C60897051D576C /* AddRepoView.swift */,
+				3EE073801CD455E4E7BAE6C7 /* GitHubSignInView.swift */,
+				B9ACDD410FCA175A55B3C586 /* LibrarySearchChrome.swift */,
 				5CF510906A92868CBB20F3EC /* LibraryView.swift */,
+				98D47FAE85489333CE2D0BEF /* PublicRepoRow.swift */,
 				86DB96D489E64DAF68A1999E /* RepoCard.swift */,
 			);
 			path = Library;
@@ -143,8 +160,10 @@
 			isa = PBXGroup;
 			children = (
 				5966B55A48E1D753558EE5A7 /* GitHost.swift */,
+				AABC9A84B6D976ABEDAB39F4 /* GitHubAccount.swift */,
 				124EF778C0F52A46F9746A84 /* KeychainTokenStore.swift */,
 				A23D32CFFC1924B88D47897E /* RepoCloner.swift */,
+				B885EC1BF4CBB8492C21C5DF /* RepoSearch.swift */,
 			);
 			path = Git;
 			sourceTree = "<group>";
@@ -271,7 +290,7 @@
 				65ED46177FC5A6C289648D39 /* RepoScanner.swift */,
 				5FF41DA1829866C363024AE8 /* SampleGraph.swift */,
 				499A827301264BDD86C827E0 /* TowerLayout.swift */,
-				27D937864EE246F066B1488F /* WeavatrixCatalog.swift */,
+				D2B4420175C1C845BA2BBC3A /* WeavatrixDevice.swift */,
 			);
 			path = Engine;
 			sourceTree = "<group>";
@@ -298,6 +317,8 @@
 			isa = PBXGroup;
 			children = (
 				04D96B7F4EBD3B48D7322927 /* AnalyticsTests.swift */,
+				795A2DEB9377797879BACB87 /* EngineTests.swift */,
+				0FF11CB5B11C91F8171116F4 /* GitHubLibraryTests.swift */,
 				98F7FE44B63C6CA01CF5EDAB /* GraphBuilderTests.swift */,
 				FA4A446ABD1C48380019F594 /* GraphJSONTests.swift */,
 				8DA99C87AC714A7113C4BE3A /* TowerLayoutTests.swift */,
@@ -350,6 +371,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = E48B6A3E7DCC2E62F35A3867 /* Build configuration list for PBXNativeTarget "RepoLens" */;
 			buildPhases = (
+				79D081801DE05AE22F3B93C0 /* Build Weavatrix engine */,
 				0D1A92C84D1813AEF871C904 /* Sources */,
 				A1477CE57F7AFE6452006F56 /* Resources */,
 				C033DA232113D98EA7AB5957 /* Frameworks */,
@@ -399,6 +421,7 @@
 					};
 					9B691744DAE75FB364413BF0 = {
 						DevelopmentTeam = XMS5ZC28UJ;
+						ProvisioningStyle = Automatic;
 					};
 					AD45AFCE749517D84AB0D7F9 = {
 						DevelopmentTeam = XMS5ZC28UJ;
@@ -441,6 +464,29 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
+/* Begin PBXShellScriptBuildPhase section */
+		79D081801DE05AE22F3B93C0 /* Build Weavatrix engine */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Build Weavatrix engine";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(SRCROOT)/rust/out/$(PLATFORM_NAME)/libweavatrix_device.a",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "/bin/bash \"${SRCROOT}/scripts/build_engine.sh\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		0D1A92C84D1813AEF871C904 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -453,6 +499,8 @@
 				0A28725D138A0A5503E03103 /* Extractors.swift in Sources */,
 				E90C2D0A8A76F99736FD0D30 /* ForceLayout.swift in Sources */,
 				655DB093D4CE967FE7F9752C /* GitHost.swift in Sources */,
+				40F4923D4CCA016474A81E5E /* GitHubAccount.swift in Sources */,
+				75544468434C42DD77D1F1EC /* GitHubSignInView.swift in Sources */,
 				76E65FB7BE693585C3ECF304 /* GraphAnalytics.swift in Sources */,
 				0611F2D75DF3B5A769965A40 /* GraphBuilder.swift in Sources */,
 				2ACB8ABE6E3300726FEDC1DB /* GraphJSON.swift in Sources */,
@@ -465,20 +513,23 @@
 				F7A746F7E02D40E6E55B0DC2 /* KeychainTokenStore.swift in Sources */,
 				89F6F6406B200D44A00877BE /* Language.swift in Sources */,
 				59CE46729F9C81F1CB3DBA93 /* LibraryItem.swift in Sources */,
+				2012880FB99BD561ECF10678 /* LibrarySearchChrome.swift in Sources */,
 				FF78A1628FB89114B0597B1A /* LibraryStore.swift in Sources */,
 				702096C7A04EC5D6BB28967B /* LibraryView.swift in Sources */,
+				7475A82B2E73613BA80E2E18 /* PublicRepoRow.swift in Sources */,
 				12AB66AE8B515A5F41BEAD2D /* RemoteRepo.swift in Sources */,
 				F0B233BCC498E83CBABA3106 /* RepoCard.swift in Sources */,
 				45C8CDC9FBEF0F445B5174B2 /* RepoCloner.swift in Sources */,
 				6E721A7822441864B29F7321 /* RepoGraph.swift in Sources */,
 				B5EFDA6B91EA5FA13BD9060E /* RepoLensApp.swift in Sources */,
 				AE8E08E324A0E3ECEA98F1BB /* RepoScanner.swift in Sources */,
+				FCD78C9C5760D4243DBAF68C /* RepoSearch.swift in Sources */,
 				163A559F1EE4FF8467F0EFB0 /* RootView.swift in Sources */,
 				DFE515AAEDA88BCB3F870D60 /* SampleGraph.swift in Sources */,
 				40262DA50D8B798806744405 /* SettingsView.swift in Sources */,
 				83E6ADD7DC445DDBBA64760A /* Theme.swift in Sources */,
 				E27CF1A9BDEF8CB7B37C88DA /* TowerLayout.swift in Sources */,
-				3502C64AF43ED60E17485352 /* WeavatrixCatalog.swift in Sources */,
+				15962F9BB8D5448DDB26F0E1 /* WeavatrixDevice.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -495,6 +546,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				7611BA1FC1A3A1F070CE0C92 /* AnalyticsTests.swift in Sources */,
+				BDFCBD369C665067F8C9158C /* EngineTests.swift in Sources */,
+				D60F6AFDAC86A161E866019B /* GitHubLibraryTests.swift in Sources */,
 				4FC05191171E6AF532827299 /* GraphBuilderTests.swift in Sources */,
 				1D2FBE2C98C3AFA4520B41D3 /* GraphJSONTests.swift in Sources */,
 				01F5D82D6866F745BA6AA8F7 /* TowerLayoutTests.swift in Sources */,
@@ -552,12 +605,12 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 4;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = XMS5ZC28UJ;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -567,7 +620,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -586,13 +639,15 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = RepoLens/RepoLens.entitlements;
-				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = RepoLens/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				OTHER_LDFLAGS = "$(inherited) -liconv -framework Security -force_load $(SRCROOT)/rust/out/$(PLATFORM_NAME)/libweavatrix_device.a";
 				PRODUCT_BUNDLE_IDENTIFIER = com.sergiiziborov.repolens;
 				PRODUCT_NAME = RepoLens;
 				SDKROOT = iphoneos;
@@ -651,12 +706,12 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 4;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = XMS5ZC28UJ;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -672,7 +727,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -726,13 +781,15 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = RepoLens/RepoLens.entitlements;
-				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = RepoLens/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				OTHER_LDFLAGS = "$(inherited) -liconv -framework Security -force_load $(SRCROOT)/rust/out/$(PLATFORM_NAME)/libweavatrix_device.a";
 				PRODUCT_BUNDLE_IDENTIFIER = com.sergiiziborov.repolens;
 				PRODUCT_NAME = RepoLens;
 				SDKROOT = iphoneos;

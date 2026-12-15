@@ -12,10 +12,15 @@ enum GraphBuilder {
         onProgress: (@Sendable (GraphBuildProgress) -> Void)? = nil
     ) throws -> RepoGraph {
         let started = Date()
-        onProgress?(GraphBuildProgress(phase: "Scanning", fraction: 0.05))
-        let scan = try RepoScanner.scan(root: root)
-        onProgress?(GraphBuildProgress(phase: "Extracting", fraction: 0.25))
-        return build(name: name, files: scan.files, truncated: scan.truncated, started: started, onProgress: onProgress)
+        onProgress?(GraphBuildProgress(phase: "Analyzing on device", fraction: 0.15))
+        let data = try WeavatrixDevice.analyze(root: root)
+        onProgress?(GraphBuildProgress(phase: "Mapping evidence", fraction: 0.8))
+        return try WeavatrixEngineGraph.make(
+            data: data,
+            name: name,
+            root: root,
+            buildMilliseconds: Date().timeIntervalSince(started) * 1000
+        )
     }
 
     static func build(
@@ -168,7 +173,9 @@ enum GraphBuilder {
             communities: GraphAnalytics.communities(from: nodes),
             modules: GraphAnalytics.modules(from: nodes, edges: edges),
             endpoints: GraphAnalytics.endpoints(from: nodes),
-            truncatedToTopFiles: truncated ? files.count : nil
+            truncatedToTopFiles: truncated ? files.count : nil,
+            health: nil,
+            architecture: nil
         )
     }
 

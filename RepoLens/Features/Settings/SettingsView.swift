@@ -6,14 +6,21 @@ struct SettingsView: View {
     var body: some View {
         @Bindable var model = model
         Form {
-            Section("Git access") {
-                SecureField("Personal access token", text: $model.tokenDraft)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                Button("Save token") {
-                    model.saveToken()
+            Section("GitHub") {
+                if let login = model.accountLogin {
+                    LabeledContent("Signed in", value: login)
+                    Button("Refresh repositories") {
+                        Task { await model.refreshAccountRepos(reportError: true) }
+                    }
+                    Button("Sign out", role: .destructive) {
+                        model.signOut()
+                    }
+                } else {
+                    Button("Sign in to GitHub") {
+                        model.showSignIn = true
+                    }
                 }
-                Text("Used only to clone private GitHub/GitLab repositories and to raise search rate limits. The token stays in the Keychain on this device.")
+                Text("Sign in lists repositories on your account. The + button adds any other public or private repository. The token stays in the Keychain and is sent only to GitHub.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
@@ -27,10 +34,10 @@ struct SettingsView: View {
             }
 
             Section("Product") {
-                LabeledContent("Version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")
+                LabeledContent("Version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.1")
+                LabeledContent("Engine", value: WeavatrixDevice.version())
                 LabeledContent("License", value: "Source-available, not MIT")
-                Link("Weavatrix Online", destination: URL(string: "https://app.weavatrix.com")!)
-                Text("Weavatrix for iPhone and iPad is the private, on-device map in the Weavatrix product family. It can open graph.json files exported by Weavatrix Online and the desktop engine.")
+                Text("Graphs are built by the Weavatrix engine linked into this app. Cloning a GitHub, GitLab, Bitbucket, or Codeberg repository only downloads the files. Analysis stays on this iPhone or iPad.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

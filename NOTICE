@@ -1,5 +1,5 @@
-RepoLens includes third-party software. Those components remain under their
-own licenses. Weavatrix for iPhone and iPad is available under the MIT License.
+Weavatrix for iPhone and iPad is available under the MIT License.
+The third-party software it includes remains under its own licenses.
 
 ZIPFoundation
   https://github.com/weichsel/ZIPFoundation
@@ -9,6 +9,12 @@ ZIPFoundation
 Weavatrix graph interchange
   RepoLens can import the public `{ nodes, links }` and `{ nodes, edges }`
   JSON shapes used by Weavatrix. Weavatrix, weavatrix-graph, and
-  weavatrix-rust are separate MIT-licensed products and are not bundled
-  in this application.
+  weavatrix-rust are MIT-licensed. The app links weavatrix-rust for on-device analysis.
   https://weavatrix.com
+
+
+libgit2 and git2-rs
+  https://libgit2.org/
+  https://github.com/rust-lang/git2-rs
+  libgit2 is distributed under GPL-2.0-only with a linking exception.
+  git2-rs is distributed under MIT OR Apache-2.0.

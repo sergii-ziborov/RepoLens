@@ -43,7 +43,7 @@ struct RootView: View {
                     NavigationStack {
                         GraphWorkspaceView()
                     }
-                    .tabItem { Label("Map", systemImage: "circle.dashed.inset.filled") }
+                    .tabItem { Label("Map", systemImage: "map") }
                     .tag(AppTab.map)
 
                     NavigationStack {
@@ -63,6 +63,9 @@ struct RootView: View {
         .background(LensTheme.void.ignoresSafeArea())
         .sheet(isPresented: Bindable(model).showAddRepo) {
             AddRepoView()
+        }
+        .sheet(isPresented: Bindable(model).showSignIn) {
+            GitHubSignInView()
         }
         .alert("Weavatrix", isPresented: Binding(
             get: { model.errorMessage != nil },

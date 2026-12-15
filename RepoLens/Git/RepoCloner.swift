@@ -2,27 +2,43 @@ import Foundation
 import ZIPFoundation
 
 enum RepoCloner {
-    static func clone(
-        parsed: ParsedGitURL,
-        destination: URL,
-        token: String?,
-        onProgress: (@Sendable (String) -> Void)? = nil
-    ) async throws -> (root: URL, remote: RemoteRepo) {
-        onProgress?("Reading \(parsed.host)…")
-        let remote = try await GitHostClient.metadata(for: parsed, token: token)
-        let branch = parsed.branch ?? remote.defaultBranch
-        guard let archiveURL = GitHostClient.archiveURL(for: parsed, branch: branch) else {
-            throw GitHostError.missingArchive
+    struct Checkout: Sendable {
+        let remote: RemoteRepo
+        let revision: String?
+    }
+
+    static func clone(parsed: ParsedGitURL, destination: URL, token: String?) async throws -> Checkout {
+        let githubToken = parsed.kind == .github ? token : nil
+        var remote = try await GitHostClient.metadata(for: parsed, token: githubToken)
+        try FileManager.default.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
+        if let archive = parsed.archiveURL {
+            let data = try await GitHostClient.downloadArchive(url: archive)
+            try unpack(data: data, destination: destination)
+            remote.webURL = archive.absoluteString
+            return Checkout(remote: remote, revision: nil)
         }
-        onProgress?("Downloading \(remote.owner)/\(remote.name)@\(branch)…")
-        let data = try await GitHostClient.downloadArchive(
-            url: archiveURL,
-            token: token,
-            gitlab: parsed.kind == .gitlab
-        )
-        onProgress?("Unpacking archive…")
-        try unpack(data: data, destination: destination)
-        return (destination, remote)
+        let cloneURL = remote.cloneURL
+        let result = try await Task.detached(priority: .userInitiated) {
+            try cloneHTTPS(cloneURL, to: destination, branch: parsed.branch ?? "", token: githubToken ?? "")
+        }.value
+        remote.defaultBranch = result.branch ?? remote.defaultBranch
+        return Checkout(remote: remote, revision: result.revision)
+    }
+
+    private struct GitResult: Decodable {
+        let branch: String?
+        let revision: String?
+        let error: String?
+    }
+
+    private static func cloneHTTPS(_ url: String, to destination: URL, branch: String, token: String) throws -> GitResult {
+        guard let pointer = weavatrix_device_clone(url, destination.path, branch, token) else {
+            throw WeavatrixEngineError.engineFailed("Git returned no result.")
+        }
+        defer { weavatrix_device_free(pointer) }
+        let result = try JSONDecoder().decode(GitResult.self, from: Data(String(cString: pointer).utf8))
+        if let error = result.error { throw WeavatrixEngineError.engineFailed(error) }
+        return result
     }
 
     static func importZip(from zipURL: URL, destination: URL) throws {
@@ -72,3 +88,9 @@ enum RepoCloner {
         return extractRoot
     }
 }
+
+@_silgen_name("weavatrix_device_clone")
+private func weavatrix_device_clone(
+    _ remote: UnsafePointer<CChar>, _ destination: UnsafePointer<CChar>,
+    _ branch: UnsafePointer<CChar>, _ token: UnsafePointer<CChar>
+) -> UnsafeMutablePointer<CChar>?

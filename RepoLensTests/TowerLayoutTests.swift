@@ -54,13 +54,6 @@ final class TowerLayoutTests: XCTestCase {
         XCTAssertNotEqual(first?.lineCount, second?.lineCount)
     }
 
-    func testCatalogUUIDsAreStable() {
-        let a = WeavatrixCatalog.uuid(for: "weavatrix-rust")
-        let b = WeavatrixCatalog.uuid(for: "weavatrix-rust")
-        XCTAssertEqual(a, b)
-        XCTAssertNotEqual(a, WeavatrixCatalog.uuid(for: "weavatrix-graph"))
-    }
-
     func testCrossRepoSharedDependency() {
         let left = SampleGraph.make()
         var right = SampleGraph.make()

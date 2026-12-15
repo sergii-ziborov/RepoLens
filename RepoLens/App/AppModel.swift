@@ -15,7 +15,6 @@ final class AppModel {
     var visualization: VisualizationMode = .towers
     var towerSnapshot: TowerSnapshot?
     var visibleRelations: Set<RelationKind> = [.imports, .calls]
-    var isCloningFamily = false
     var search: String = ""
     var status: String?
     var progress: Double?
@@ -23,8 +22,9 @@ final class AppModel {
     var isWorking = false
     var isLayingOut = false
     var showAddRepo = false
+    var showSignIn = false
     var showInspector = true
-    var tokenDraft: String = KeychainTokenStore.load() ?? ""
+    var accountLogin: String?
 
     let store = LibraryStore()
     let sceneController = GraphSceneController()
@@ -47,29 +47,20 @@ final class AppModel {
 
     func bootstrap() {
         items = store.loadCatalog()
-        seedWeavatrixFamily()
-        let sample = SampleGraph.libraryItem()
-        if let index = items.firstIndex(where: { $0.origin == .sample }) {
-            var refreshed = sample
-            refreshed.addedAt = items[index].addedAt
-            refreshed.lastOpenedAt = items[index].lastOpenedAt
-            items[index] = refreshed
-        } else {
-            items.insert(sample, at: 0)
-        }
-        try? store.saveGraph(SampleGraph.make(), for: sample.id)
+        dropSeededFamily()
+        items.removeAll { $0.origin == .sample }
+        accountLogin = GitHubAccountStore.load()?.login
         try? store.saveCatalog(items)
         sceneController.onSelect = { [weak self] id in
             Task { @MainActor in
                 self?.selectedNodeID = id
             }
         }
-        if let rust = items.first(where: { $0.name == "weavatrix-rust" && $0.fileCount > 0 }) {
-            open(rust.id)
-        } else if let firstBuilt = items.first(where: { $0.fileCount > 0 }) {
+        if let firstBuilt = items.first(where: { $0.fileCount > 0 }) {
             open(firstBuilt.id)
-        } else if let first = items.first {
-            open(first.id)
+        }
+        if accountLogin != nil {
+            Task { await refreshAccountRepos(reportError: false) }
         }
     }
 
@@ -79,8 +70,8 @@ final class AppModel {
         if var item = items.first(where: { $0.id == id }) {
             item.lastOpenedAt = Date()
             upsert(item)
-            if item.origin == .catalog && item.fileCount == 0 {
-                Task { await addFromURL(item.remoteURL ?? "https://github.com/\(item.owner ?? "Weavatrix")/\(item.name)") }
+            if item.fileCount == 0, store.loadGraph(for: item.id) == nil, let remote = item.remoteURL {
+                Task { await addFromURL(remote) }
                 return
             }
         }
@@ -147,28 +138,105 @@ final class AppModel {
         sceneController.selectWithoutRebuild(id)
     }
 
-    func seedWeavatrixFamily() {
-        for entry in WeavatrixCatalog.entries {
-            let card = WeavatrixCatalog.libraryItem(for: entry)
-            if !items.contains(where: { $0.name == entry.name && $0.owner == entry.owner }) {
-                items.append(card)
-            }
+    func dropSeededFamily() {
+        let key = "didDropSeededWeavatrixFamily"
+        guard !UserDefaults.standard.bool(forKey: key) else { return }
+        UserDefaults.standard.set(true, forKey: key)
+        let seeded = items.filter(GitHubLibrary.isSeeded)
+        for item in seeded {
+            try? store.delete(id: item.id)
+        }
+        items.removeAll(where: GitHubLibrary.isSeeded)
+        if let selectedID, items.contains(where: { $0.id == selectedID }) == false {
+            self.selectedID = nil
+            graph = nil
+            layout = nil
+            towerSnapshot = nil
         }
     }
 
-    func cloneWeavatrixCoreIfNeeded() async {
-        let missing = WeavatrixCatalog.core.filter { entry in
-            guard let item = items.first(where: { $0.name == entry.name }) else { return true }
-            return item.fileCount == 0 && store.loadGraph(for: item.id) == nil
+    func signIn(username: String, token: String) async {
+        let typedName = username.trimmingCharacters(in: .whitespacesAndNewlines)
+        let typedToken = token.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !typedName.isEmpty || !typedToken.isEmpty else {
+            errorMessage = "Enter your GitHub username, or a token."
+            return
         }
-        guard !missing.isEmpty else { return }
-        isCloningFamily = true
-        for entry in missing {
-            status = "Cloning \(entry.name)…"
-            await addFromURL(entry.url, select: entry.name == "weavatrix-rust")
+        isWorking = true
+        errorMessage = nil
+        status = "Signing in…"
+        do {
+            let login: String
+            let storedToken: String?
+            if typedToken.isEmpty {
+                login = typedName
+                storedToken = nil
+            } else {
+                login = try await GitHostClient.currentUser(token: typedToken)
+                storedToken = typedToken
+            }
+            let remotes = try await GitHostClient.accountRepositories(login: login, token: storedToken)
+            if let storedToken {
+                KeychainTokenStore.save(storedToken)
+            } else {
+                KeychainTokenStore.delete()
+            }
+            GitHubAccountStore.save(login: login)
+            accountLogin = login
+            items = GitHubLibrary.merge(local: items, remotes: remotes)
+            try? store.saveCatalog(items)
+            showSignIn = false
+            status = "\(login) · \(remotes.count) repositories"
+            isWorking = false
+        } catch {
+            errorMessage = error.localizedDescription
+            status = nil
+            isWorking = false
         }
-        isCloningFamily = false
-        status = "Weavatrix family ready"
+    }
+
+    func signOut() {
+        let previous = accountLogin
+        GitHubAccountStore.clear()
+        KeychainTokenStore.delete()
+        accountLogin = nil
+        if let previous {
+            let stale = items.filter { item in
+                item.owner?.caseInsensitiveCompare(previous) == .orderedSame
+                    && item.fileCount == 0
+                    && store.loadGraph(for: item.id) == nil
+            }
+            let staleIDs = Set(stale.map(\.id))
+            for item in stale {
+                try? store.delete(id: item.id)
+            }
+            items.removeAll { staleIDs.contains($0.id) }
+            try? store.saveCatalog(items)
+        }
+        status = nil
+    }
+
+    func refreshAccountRepos(reportError: Bool) async {
+        guard let login = accountLogin else { return }
+        do {
+            if reportError {
+                isWorking = true
+                errorMessage = nil
+            }
+            status = "Loading \(login)…"
+            let remotes = try await GitHostClient.accountRepositories(login: login, token: KeychainTokenStore.load())
+            items = GitHubLibrary.merge(local: items, remotes: remotes)
+            try? store.saveCatalog(items)
+            status = "\(login) · \(remotes.count) repositories"
+        } catch {
+            if reportError {
+                errorMessage = error.localizedDescription
+            }
+            status = nil
+        }
+        if reportError {
+            isWorking = false
+        }
     }
 
     var intersections: [CrossRepoHit] {
@@ -180,15 +248,28 @@ final class AppModel {
     }
 
     func addFromURL(_ raw: String, select: Bool = true) async {
+        guard !isWorking else { return }
+        isWorking = true
+        let id = UUID()
+        var saved = false
+        defer {
+            if !saved { try? store.delete(id: id) }
+            isWorking = false
+            progress = nil
+        }
         do {
-            isWorking = true
             errorMessage = nil
             let parsed = try GitURLParser.parse(raw)
-            let existing = items.first { $0.name == parsed.name && ($0.owner == parsed.owner || $0.host == parsed.host) }
-            let id = existing?.id ?? UUID()
+            let existing = items.first {
+                parsed.kind == .zip ? $0.remoteURL == parsed.archiveURL?.absoluteString && $0.origin == .zip :
+                    $0.host?.caseInsensitiveCompare(parsed.host) == .orderedSame &&
+                    $0.owner?.caseInsensitiveCompare(parsed.owner) == .orderedSame &&
+                    $0.name.caseInsensitiveCompare(parsed.name) == .orderedSame &&
+                    (parsed.branch == nil || $0.defaultBranch == parsed.branch)
+            }
             let sourceRoot = store.sourceRoot(for: id)
             progress = 0.1
-            status = "Downloading \(parsed.owner)/\(parsed.name)…"
+            status = parsed.kind == .zip ? "Downloading archive…" : "Cloning \(parsed.owner)/\(parsed.name) on this device…"
             let token = KeychainTokenStore.load()
             let result = try await RepoCloner.clone(
                 parsed: parsed,
@@ -196,10 +277,11 @@ final class AppModel {
                 token: token
             )
             progress = 0.55
-            status = "Building graph…"
-            let graph = try await Task.detached(priority: .userInitiated) {
+            status = "Analyzing on this device…"
+            var graph = try await Task.detached(priority: .medium) {
                 try GraphBuilder.build(name: parsed.name, root: sourceRoot)
             }.value
+            graph.revision = result.revision ?? graph.revision
             try store.saveGraph(graph, for: id)
             let item = LibraryItem(
                 id: id,
@@ -208,7 +290,7 @@ final class AppModel {
                 host: parsed.host,
                 remoteURL: result.remote.webURL,
                 defaultBranch: result.remote.defaultBranch,
-                origin: .git,
+                origin: parsed.kind == .zip ? .zip : .git,
                 languageHint: result.remote.language,
                 addedAt: existing?.addedAt ?? Date(),
                 lastOpenedAt: Date(),
@@ -219,8 +301,17 @@ final class AppModel {
                 revision: graph.revision,
                 notes: result.remote.description ?? existing?.notes
             )
-            upsert(item)
-            if select {
+            var updated = items
+            if let existing, let index = updated.firstIndex(where: { $0.id == existing.id }) {
+                updated[index] = item
+            } else {
+                updated.insert(item, at: 0)
+            }
+            try store.saveCatalog(updated)
+            items = updated
+            saved = true
+            if let existing { try? store.delete(id: existing.id) }
+            if select || (existing != nil && selectedID == existing?.id) {
                 selectedID = id
                 apply(graph)
                 showAddRepo = false
@@ -229,8 +320,6 @@ final class AppModel {
             errorMessage = error.localizedDescription
             status = nil
         }
-        isWorking = false
-        progress = nil
     }
 
     func importZip(url: URL) async {
@@ -244,7 +333,8 @@ final class AppModel {
             defer { if accessed { url.stopAccessingSecurityScopedResource() } }
             try RepoCloner.importZip(from: url, destination: sourceRoot)
             let name = url.deletingPathExtension().lastPathComponent
-            let graph = try await Task.detached(priority: .userInitiated) {
+            status = "Analyzing on this device…"
+            let graph = try await Task.detached(priority: .medium) {
                 try GraphBuilder.build(name: name, root: sourceRoot)
             }.value
             try store.saveGraph(graph, for: id)
@@ -311,11 +401,12 @@ final class AppModel {
         }
         do {
             isWorking = true
-            status = "Rebuilding graph…"
+            status = "Analyzing on this device…"
             let name = item.name
-            let graph = try await Task.detached(priority: .userInitiated) {
+            var graph = try await Task.detached(priority: .medium) {
                 try GraphBuilder.build(name: name, root: source)
             }.value
+            graph.revision = item.revision ?? graph.revision
             try store.saveGraph(graph, for: item.id)
             var updated = item
             updated.nodeCount = graph.stats.nodeCount
@@ -343,15 +434,6 @@ final class AppModel {
                 graph = nil
                 layout = nil
             }
-        }
-    }
-
-    func saveToken() {
-        let trimmed = tokenDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-        if trimmed.isEmpty {
-            KeychainTokenStore.delete()
-        } else {
-            KeychainTokenStore.save(trimmed)
         }
     }
 

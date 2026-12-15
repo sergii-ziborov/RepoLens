@@ -59,11 +59,13 @@ enum NodeKind: String, Codable, Hashable, CaseIterable, Sendable {
         case "dir", "directory", "module", "folder": return .package
         case "fn", "func": return .function
         case "interface": return .protocolType
-        case "type", "typedef", "type_alias": return .structType
+        case "type", "typedef", "type_alias", "typealias": return .structType
         case "var": return .variable
-        case "const": return .constant
+        case "const", "static", "config_key": return .constant
         case "route", "api": return .endpoint
         case "repo": return .repository
+        case "service": return .classType
+        case "column", "property": return .field
         default: return .unknown
         }
     }
@@ -104,10 +106,12 @@ enum RelationKind: String, Codable, Hashable, CaseIterable, Sendable {
         guard let raw else { return .unknown }
         if let match = RelationKind(rawValue: raw) { return match }
         switch raw.lowercased() {
-        case "import", "depends": return .imports
+        case "import", "depends", "depends_on": return .imports
         case "call", "invokes": return .calls
         case "extends": return .inherits
         case "export", "reexport": return .reExports
+        case "reads", "writes", "configures", "mounts", "binds", "deploys": return .references
+        case "publishes": return .exposes
         default: return .unknown
         }
     }
@@ -249,6 +253,87 @@ struct EndpointRecord: Hashable, Codable, Sendable, Identifiable {
     var line: String?
 }
 
+struct HealthFinding: Hashable, Codable, Sendable, Identifiable {
+    var severity: String
+    var rule: String
+    var message: String
+    var file: String
+    var line: Int?
+    var package: String
+
+    var id: String { "\(severity)|\(rule)|\(file)|\(line ?? 0)|\(package)|\(message)" }
+}
+
+struct HealthFacet: Hashable, Codable, Sendable {
+    var status: String
+    var declared: Int
+    var filesScanned: Int
+    var findingsTotal: Int
+    var findings: [HealthFinding]
+}
+
+struct RepoHealth: Hashable, Codable, Sendable {
+    var status: String
+    var reason: String
+    var dependencies: HealthFacet
+    var runtime: HealthFacet
+    var testsStatus: String
+    var testsReason: String
+    var cycles: Int
+    var diagnostics: Int
+}
+
+struct ArchitectureComponent: Hashable, Codable, Sendable, Identifiable {
+    var path: String
+    var files: Int
+    var id: String { path.isEmpty ? "(root)" : path }
+}
+
+struct ArchitecturePackage: Hashable, Codable, Sendable, Identifiable {
+    var name: String
+    var path: String
+    var ecosystem: String
+    var id: String { "\(ecosystem):\(path):\(name)" }
+}
+
+struct ArchitectureCoupling: Hashable, Codable, Sendable, Identifiable {
+    var from: String
+    var to: String
+    var relation: String
+    var occurrences: Int
+    var id: String { "\(from)->\(to):\(relation)" }
+}
+
+struct ArchitectureHypothesis: Hashable, Codable, Sendable, Identifiable {
+    var name: String
+    var status: String
+    var dimension: String
+    var id: String { "\(dimension):\(name)" }
+}
+
+struct ArchitectureViolation: Hashable, Codable, Sendable, Identifiable {
+    var rule: String
+    var detail: String
+    var id: String { "\(rule)|\(detail)" }
+}
+
+struct RepoArchitecture: Hashable, Codable, Sendable {
+    var contractState: String
+    var enforceable: Bool
+    var violations: Int
+    var violationSamples: [ArchitectureViolation]
+    var status: String
+    var componentsTotal: Int
+    var components: [ArchitectureComponent]
+    var packagesTotal: Int
+    var packages: [ArchitecturePackage]
+    var edgesTotal: Int
+    var coupling: [ArchitectureCoupling]
+    var cyclesTotal: Int
+    var hypotheses: [ArchitectureHypothesis]
+    var reason: String
+}
+
 struct RepoGraph: Hashable, Codable, Sendable {
     var repositoryName: String
     var revision: String?
@@ -260,6 +345,8 @@ struct RepoGraph: Hashable, Codable, Sendable {
     var modules: [ModuleBucket]
     var endpoints: [EndpointRecord]
     var truncatedToTopFiles: Int?
+    var health: RepoHealth?
+    var architecture: RepoArchitecture?
 
     var nodeByID: [String: GraphNode] {
         Dictionary(uniqueKeysWithValues: nodes.map { ($0.id, $0) })

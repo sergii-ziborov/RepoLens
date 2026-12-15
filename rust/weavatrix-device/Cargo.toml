@@ -1,0 +1,30 @@
+[package]
+name = "weavatrix-device"
+version = "1.1.0"
+edition = "2024"
+rust-version = "1.89"
+publish = false
+description = "On-device Weavatrix engine for the iPhone and iPad app"
+license = "LicenseRef-Weavatrix-Proprietary"
+
+[lib]
+name = "weavatrix_device"
+path = "src/lib.rs"
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+blazingly-json = "0.1.0"
+git2 = { version = "0.21", default-features = false, features = ["https", "vendored-libgit2", "vendored-openssl"] }
+url = "2.5"
+
+weavatrix-rust = { path = "../vendor/weavatrix-rust", default-features = false, features = ["lang-rust"] }
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+lto = "thin"
+codegen-units = 16
+opt-level = 3
+panic = "abort"
+strip = "symbols"

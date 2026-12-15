@@ -7,6 +7,10 @@ DerivedData*/
 *.moved-aside
 .swiftpm/
 .build/
+rust/target/
+rust/out/
+rust/vendor/
+rust/weavatrix-device/target/
 *.ipa
 *.dSYM.zip
 *.dSYM
